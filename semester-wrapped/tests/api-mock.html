@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- js/sample.js resolves its data paths against the PAGE (the site root), so this page acts as if it lived there -->
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester Wrapped: api.js mock tests (v3)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; background: #111; color: #eee; margin: 2rem; }
+  h1 { font-size: 1.3rem; }
+  .pass { color: #4ade80; } .fail { color: #f87171; } .warn { color: #facc15; }
+  li { margin: .15rem 0; } code { color: #93c5fd; }
+  #summary { font-weight: 700; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>api.js mock-mode tests (v3)</h1>
+<p>Open from any static server at the project root, e.g. <code>http://localhost:5200/tests/api-mock.html</code>.
+localhost forces mock (practice) mode. Shapes follow CHANGES-v3 §4.</p>
+<ul id="out"></ul>
+<div id="summary">Running…</div>
+
+<script type="module">
+// A mini test runner: each check() adds a green/red line. No dependencies.
+import * as api from "./js/api.js";
+const { readGrades, wrap, getWrap, isMock, ApiError } = api;
+
+const out = document.getElementById("out");
+let passed = 0, failed = 0, warned = 0;
+function line(cls, text) {
+  const li = document.createElement("li");
+  li.className = cls; li.textContent = text; out.appendChild(li);
+}
+function check(ok, label) {
+  ok ? passed++ : failed++;
+  line(ok ? "pass" : "fail", `${ok ? "PASS" : "FAIL"}  ${label}`);
+}
+function warn(label) { warned++; line("warn", `WARN  ${label}`); }
+async function throwsCode(promise, code, label) {
+  try { await promise; check(false, `${label} (did not throw)`); }
+  catch (err) { check(err instanceof ApiError && err.code === code, `${label} (got ${err?.code})`); }
+}
+
+// --- small type helpers --------------------------------------------------
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const isStr = (v) => typeof v === "string" && v.length > 0;
+const numOrNull = (v) => v === null || isNum(v);
+const strOrNull = (v) => v === null || typeof v === "string";
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const STYLES = ["early", "night", "last-minute", "steady"];
+const BANNED = /compare|percentile|top \d+%|students have made|students wrapped/i;
+
+// --- shape checkers (CHANGES-v3 §4) ---------------------------------------
+function checkReadResult(r, who, { allowBlank = false } = {}) {
+  check(isObj(r), `${who}: is an object`);
+  check(Array.isArray(r.courses) && r.courses.length > 0, `${who}: courses is a non-empty array`);
+  (r.courses || []).forEach((c, i) => {
+    const nameOk = allowBlank ? typeof c.name === "string" : isStr(c.name);
+    const gradeOk = allowBlank ? numOrNull(c.grade) : isNum(c.grade) && c.grade >= 0 && c.grade <= 100;
+    check(nameOk && gradeOk && numOrNull(c.hours) && strOrNull(c.field), `${who}: courses[${i}] has name, grade, hours num|null, field str|null`);
+  });
+  check(numOrNull(r.absences), `${who}: absences number|null`);
+  check(strOrNull(r.term), `${who}: term string|null`);
+  check(["percent", "letter", "ten", "gpa4", "other"].includes(r.gradeScale), `${who}: gradeScale is a known value`);
+  check(Array.isArray(r.warnings) && r.warnings.every((w) => typeof w === "string"), `${who}: warnings is a string array`);
+}
+
+function checkWrapResult(w, who) {
+  check(isObj(w), `${who}: is an object`);
+  check(isStr(w.id) && isStr(w.year) && strOrNull(w.term), `${who}: id, year, term`);
+  check(w.studyStyle === null || STYLES.includes(w.studyStyle), `${who}: studyStyle is null or a known style`);
+  const s = w.stats || {};
+  check(isNum(s.average) && numOrNull(s.hours) && typeof s.hoursEstimated === "boolean" && numOrNull(s.attendance) && isNum(s.courseCount),
+    `${who}: stats average/hours/hoursEstimated/attendance/courseCount`);
+  check(isObj(s.top) && isStr(s.top.name) && isNum(s.top.grade), `${who}: stats.top {name, grade}`);
+  check(isObj(s.lowest) && isStr(s.lowest.name) && isNum(s.lowest.grade), `${who}: stats.lowest {name, grade}`);
+  const self = w.self || {};
+  check(isNum(self.gap) && isNum(self.aboveAverage) && ["steady", "balanced", "spiky"].includes(self.consistency)
+    && isNum(self.fieldsCount) && isStr(self.topField)
+    && Array.isArray(self.fieldCounts) && self.fieldCounts.every((f) => isStr(f.field) && isNum(f.count)),
+    `${who}: self {gap, aboveAverage, consistency, fieldsCount, topField, fieldCounts}`);
+  const p = w.persona || {};
+  check(isStr(p.key) && isStr(p.word) && p.word.split(/\s+/).length <= 2 && p.title === `The ${p.word}` && isStr(p.emoji) && isStr(p.line),
+    `${who}: persona {key, word (1–2 words), title "The " + word, emoji, line}`);
+  check(p.badge === null || (isObj(p.badge) && isStr(p.badge.key) && isStr(p.badge.word) && isStr(p.badge.emoji)), `${who}: persona.badge null or {key, word, emoji}`);
+  check(Array.isArray(w.courses) && w.courses.length > 0 && w.courses.every((c) =>
+    isStr(c.name) && isNum(c.grade) && numOrNull(c.hours) && isStr(c.field) && isStr(c.emoji) && isStr(c.blurb)),
+    `${who}: courses {name, grade, hours, field, emoji, blurb}`);
+  check(Array.isArray(w.awards) && w.awards.length === 3 && w.awards.every((a) => isStr(a.title) && typeof a.course === "string" && isStr(a.line)), `${who}: exactly 3 awards {title, course, line}`);
+  check(isStr(w.roast), `${who}: roast is a string`);
+  check(Array.isArray(w.funFacts) && w.funFacts.length <= 3 && w.funFacts.every(isStr), `${who}: funFacts is <= 3 strings`);
+  check(isStr(w.prediction), `${who}: prediction is a string`);
+  check(isObj(w.mood) && /^#[0-9a-f]{6}$/i.test(w.mood.color) && isStr(w.mood.song), `${who}: mood {color #RRGGBB, song}`);
+  check(!("compare" in w) && !BANNED.test(JSON.stringify(w)), `${who}: no "compare" and no other-student wording`);
+}
+
+// --- the tests -------------------------------------------------------------
+const PHILOSOPHY = {
+  courses: [
+    { name: "Ethics", grade: 95, hours: 36, field: null },
+    { name: "Formal Logic", grade: 72, hours: null, field: null },
+    { name: "Ancient Philosophy", grade: 88, hours: 30, field: null },
+  ],
+  absences: 4, term: "Fall 2026", studyStyle: "last-minute", sample: false,
+};
+
+async function run() {
+  check(isMock() === true, "isMock() is true on localhost / ?mock=1");
+  check(!("getStats" in api), "getStats is gone (no other-student stats in v3)");
+  check(typeof getWrap === "function", "getWrap is exported");
+
+  // 1. Reading in practice mode: honest, one empty row, never someone else's grades
+  let t0 = performance.now();
+  const read = await readGrades("data:image/jpeg;base64,AAAA");
+  check(performance.now() - t0 >= 1000, "readGrades mock waits ~1.2 s");
+  checkReadResult(read, "readGrades (practice)", { allowBlank: true });
+  check(read.practice === true && read.courses.length === 1 && read.courses[0].name === "" && read.courses[0].grade === null,
+    "readGrades (practice): one blank row, practice: true (no sample grades)");
+  check(read.warnings.some((w) => /live site/i.test(w)), "readGrades (practice): warning says reading needs the live site");
+
+  // 2. Wrap uses EXACTLY the request's own courses
+  t0 = performance.now();
+  const w = await wrap(PHILOSOPHY);
+  check(performance.now() - t0 >= 1000, "wrap mock waits ~1.2 s");
+  checkWrapResult(w, "wrap (philosophy)");
+  const names = (w.courses || []).map((c) => c.name).sort();
+  check(JSON.stringify(names) === JSON.stringify(PHILOSOPHY.courses.map((c) => c.name).sort()),
+    `wrap (philosophy): story courses are exactly the request's (${names.join(", ")})`);
+  check((w.courses || []).every((c) => PHILOSOPHY.courses.find((r) => r.name === c.name)?.grade === c.grade), "wrap (philosophy): grades unchanged");
+  // field: null rows: wrap-core may guess the field from the name (nice) or use "Other" (allowed)
+  if (w.self?.topField === "Philosophy") check(true, "wrap (philosophy): topField is Philosophy (guessed from the names)");
+  else warn(`wrap (philosophy): topField is ${w.self?.topField} (wrap-core doesn't guess fields from names)`);
+  check(!/software|programming|computer|debug/i.test(JSON.stringify(w)), "wrap (philosophy): nothing tech-specific in the texts");
+  check(w.stats?.top?.name === "Ethics" && w.stats?.lowest?.name === "Formal Logic", "wrap (philosophy): top Ethics, lowest Formal Logic");
+  check(w.studyStyle === "last-minute" && w.persona?.word === "Procrastinator" && w.persona?.emoji === "⏰" && isObj(w.persona?.badge),
+    "wrap (philosophy): studyStyle last-minute → persona Procrastinator ⏰ + grade badge");
+
+  // v3.4: same rows again → a NEW Wrapped (new id, same persona); no study style → grade persona and no badge
+  const again = await wrap(PHILOSOPHY);
+  check(again.id !== w.id && again.persona?.key === w.persona?.key, "wrap: making it again gives a new Wrapped with the same persona");
+  const plain = await wrap({ ...PHILOSOPHY, studyStyle: null });
+  check(plain.studyStyle === null && plain.persona?.badge === null && plain.persona?.key !== "procrastinator", "wrap: no study style → grade persona, badge null");
+
+  // Results are copies
+  w.courses[0].name = "changed";
+  const reopened = await getWrap(w.id);
+  check(reopened.id === w.id && reopened.courses[0].name !== "changed", "getWrap(id) returns the saved Wrapped (a fresh copy)");
+
+  await throwsCode(getWrap("doesnotexist123"), "not_found", "getWrap(unknown id) throws not_found");
+  await throwsCode(getWrap("../etc/passwd"), "not_found", "getWrap(bad id) throws not_found");
+  await throwsCode(wrap({ courses: [], sample: false }), "bad_request", "wrap with no courses throws bad_request");
+
+  const e = new ApiError("not_grades", "nope");
+  check(e instanceof Error && e.code === "not_grades" && e.message === "nope", "ApiError has code + message and is an Error");
+
+  // 3. The ready-made samples (js/sample.js, Agent 4)
+  let sample;
+  try { sample = await import("./js/sample.js"); } catch (err) { check(false, `js/sample.js loads (${err?.message})`); return; }
+  if (!Array.isArray(sample.SAMPLES)) { warn("js/sample.js has no SAMPLES yet (Agent 4 still working?)"); return; }
+  check(["software", "philosophy", "nursing"].every((k) => sample.SAMPLES.some((s) => s.key === k && isStr(s.label) && isStr(s.image))),
+    "SAMPLES has software, philosophy, nursing with label + image");
+  const picked = sample.pickSample();
+  check(sample.SAMPLES.some((s) => s === picked || s.key === picked || s.key === picked?.key), "pickSample() returns one of the samples");
+  for (const s of sample.SAMPLES) {
+    const r = await sample.loadSampleRead(s.key);
+    checkReadResult(r, `sample ${s.key} read`);
+    const sw = await sample.loadSampleWrap(s.key);
+    checkWrapResult(sw, `sample ${s.key} wrap`);
+    const imgOk = await fetch(new URL(s.image, location.origin + "/").href).then((x) => x.ok).catch(() => false);
+    check(imgOk, `sample ${s.key}: image ${s.image} exists`);
+  }
+}
+
+run()
+  .catch((err) => { failed++; line("fail", `FAIL  crashed: ${err?.code || ""} ${err?.message || err}`); })
+  .finally(() => {
+    const s = document.getElementById("summary");
+    s.textContent = `${passed} passed, ${failed} failed, ${warned} warnings`;
+    s.className = failed ? "fail" : "pass";
+    document.title = (failed ? "FAIL " : "PASS ") + document.title;
+  });
+</script>
+</body>
+</html>

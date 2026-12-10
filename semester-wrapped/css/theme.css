@@ -1,0 +1,241 @@
+/* =====================================================================
+   SEMESTER WRAPPED - theme.css  (v2 "Aurora", Agent A)
+   The design tokens and small helper classes every other stylesheet uses.
+   index.html loads this file FIRST, so story.css / flow.css / share.css
+   can build on these variables (and override them where they need to).
+
+    1. Font (Outfit, self-hosted)      5. Glow, grain, holo, glass
+    2. Base tokens (:root)             6. Pill buttons
+    3. Palettes ([data-palette])       7. Type classes
+    4. Page, phone and aurora layer    8. Reduced motion
+
+   How palettes work: put data-palette="lime" (or lavender, coral, mint,
+   gold, sky) on any element. Everything inside it then reads the new
+   --bg / --accent / --blob1..4 values. js/palettes.js has the same colours
+   for JavaScript and an applyPalette(el, name) helper.
+   ===================================================================== */
+
+/* ---------- 1. Font ---------- */
+/* Outfit (SIL Open Font License, see fonts/OFL-outfit.txt). Latin subset only,
+   ~14 KB per weight. font-display: swap shows the fallback font until it loads. */
+@font-face { font-family: "Outfit"; src: url("../fonts/outfit-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../fonts/outfit-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../fonts/outfit-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+
+/* ---------- 2. Base tokens ---------- */
+:root {
+  /* Fonts */
+  --font: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Text and lines (light on dark). ink = main text, ink-2 = body text, ink-3 = small print */
+  --ink: #F5F5F7;
+  --ink-2: rgba(245, 245, 247, .72);
+  --ink-3: rgba(245, 245, 247, .45);
+  --line: rgba(245, 245, 247, .14);
+  --surface: rgba(255, 255, 255, .06);
+
+  /* The holographic trading-card gradient (persona card, share card) */
+  --holo: linear-gradient(135deg, #B8A6FF 0%, #7B61FF 30%, #3FE0C5 62%, #FFD45C 100%);
+
+  /* Shapes and spacing */
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --pad: 24px;            /* side padding of every slide/screen */
+
+  /* Motion: one easing and duration everyone shares */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-enter: 600ms;
+  --t-palette: 700ms;     /* how long a palette change takes to fade */
+
+  /* Default palette = lime, so pages without data-palette still look right */
+  --bg: #0F1112;
+  --accent: #CFF56A;
+  --accent-ink: #0F1112;
+  --blob1: #CFF56A; --blob2: #3D7BFF; --blob3: #FF5E5E; --blob4: #F2F2F2;
+}
+
+/* ---------- 3. Palettes ---------- */
+/* Same values as js/palettes.js. --accent-ink is the text colour ON the accent. */
+[data-palette="lime"]     { --bg: #0F1112; --accent: #CFF56A; --accent-ink: #0F1112; --blob1: #CFF56A; --blob2: #3D7BFF; --blob3: #FF5E5E; --blob4: #F2F2F2; }
+[data-palette="lavender"] { --bg: #120F1E; --accent: #A99BFF; --accent-ink: #0F1112; --blob1: #7B61FF; --blob2: #B6A8FF; --blob3: #3FE0C5; --blob4: #FFFFFF; }
+[data-palette="coral"]    { --bg: #1A0F10; --accent: #FF8C7A; --accent-ink: #0F1112; --blob1: #FF5E7E; --blob2: #FFB36B; --blob3: #7B61FF; --blob4: #FFE3D6; }
+[data-palette="mint"]     { --bg: #0C1612; --accent: #9FF0C8; --accent-ink: #0F1112; --blob1: #2BD98F; --blob2: #A6F0C6; --blob3: #1F6BFF; --blob4: #F5FF7A; }
+[data-palette="gold"]     { --bg: #17130A; --accent: #FFD45C; --accent-ink: #0F1112; --blob1: #FFB800; --blob2: #FF6B3D; --blob3: #FFF1B8; --blob4: #4C6BFF; }
+[data-palette="sky"]      { --bg: #0B1220; --accent: #7CC8FF; --accent-ink: #0F1112; --blob1: #2F8CFF; --blob2: #7CC8FF; --blob3: #FF7AD9; --blob4: #E9F6FF; }
+
+/* ---------- 4. Page, phone and aurora layer ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #0A0B0C; } /* the area around the phone on big screens */
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--t-palette) ease;
+}
+
+/* The phone shows the current palette's background colour and fades between them.
+   (#phone with an id so it wins over older .phone rules in the other stylesheets.) */
+#phone, .phone {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  transition: background-color var(--t-palette) ease;
+}
+
+/* Layering inside the phone:
+     0  canvas#bg  - the aurora, drawn by js/background.js
+     1  #app       - all screens and slides (transparent backgrounds)
+   The two ids make this stronger than the v1 rules (#bg had z-index 4,
+   which put it on top of the content). Clicks pass straight through the canvas. */
+#phone > #bg {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  /* background.js draws at 1/4 size; the browser stretches it smoothly */
+  image-rendering: auto;
+}
+#phone > #app { position: relative; z-index: 1; }
+
+/* ---------- 5. Glow, grain, holo, glass ---------- */
+/* Soft neon glow around text in the current accent colour (giant numbers, titles) */
+.glow {
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 48px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Film grain: a fine noise texture laid over the element. The element needs to be
+   a positioning parent, so .grain sets position: relative if nothing else did. */
+.grain { position: relative; }
+.grain::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: .07;
+  mix-blend-mode: overlay;
+  border-radius: inherit;
+  /* An SVG "fractal noise" filter, inlined so there is no extra download */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+
+/* Holographic surface: the purple-teal-gold gradient plus a light streak that
+   sweeps across every ~4 seconds (like tilting a shiny trading card). */
+.holo {
+  position: relative;
+  overflow: hidden;
+  background: var(--holo);
+  color: #0F1112;
+  border-radius: var(--radius-card);
+}
+.holo::before {
+  content: "";
+  position: absolute; inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(115deg,
+    transparent 35%,
+    rgba(255, 255, 255, .55) 47%,
+    rgba(255, 255, 255, .15) 53%,
+    transparent 62%);
+  transform: translateX(-70%);
+  animation: holo-sheen 4s var(--ease) infinite;
+  mix-blend-mode: soft-light;
+}
+@keyframes holo-sheen {
+  0%   { transform: translateX(-70%); }
+  45%  { transform: translateX(70%); }  /* the sweep itself */
+  100% { transform: translateX(70%); }  /* then a pause until the next one */
+}
+
+/* Dark frosted glass: cards, award tiles, inputs */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* ---------- 6. Pill buttons ---------- */
+/* Use: <button class="pill btn-primary">Start</button>
+   .btn-primary / .btn-secondary also work alone (they include the pill shape). */
+.pill, .btn-primary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px;                      /* big enough for a thumb */
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  font: 600 16px/1.1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease), background-color var(--t-palette) ease, color var(--t-palette) ease, box-shadow 200ms ease;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.btn-secondary:hover { border-color: var(--ink-3); }
+.pill:active, .btn-primary:active, .btn-secondary:active { transform: scale(.97); }
+.pill:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+.pill:disabled, .btn-primary:disabled, .btn-secondary:disabled { opacity: .5; cursor: default; transform: none; }
+
+/* ---------- 7. Type classes ---------- */
+/* Small tinted label above a stat ("Hours in class") */
+.t-label {
+  margin: 0;
+  font: 600 15px/1.3 var(--font);
+  letter-spacing: .01em;
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+/* The giant number: rounded, heavy, digits all the same width so counting up doesn't wobble */
+.t-giant {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: clamp(84px, 30vw, 150px);
+  line-height: .9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+/* Slide titles */
+.t-title {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: clamp(30px, 9vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* Body sentences: soft grey, with <b> highlights in full white */
+.t-body {
+  margin: 0;
+  font: 400 16.5px/1.5 var(--font);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.t-body b, .t-body strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- 8. Reduced motion ---------- */
+/* People who asked their device for less motion get instant, still states. */
+@media (prefers-reduced-motion: reduce) {
+  .holo::before { animation: none; transform: translateX(-10%); opacity: .6; }
+  body, #phone, .phone, .pill, .btn-primary, .btn-secondary { transition: none; }
+}

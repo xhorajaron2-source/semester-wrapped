@@ -1,0 +1,123 @@
+# Netlify configuration for Semester Wrapped.
+# The site is plain HTML/CSS/JS (no build step), plus a few Netlify Functions.
+
+[build]
+  # No build command: the files are served exactly as they are in the repo.
+  # Netlify still runs `npm install` automatically because package.json exists,
+  # which gives the functions their two dependencies (openai, @netlify/database).
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  # @netlify/database and openai both need Node 22+. Functions use the same
+  # Node version as the build, so this one line covers both.
+  NODE_VERSION = "22"
+
+[functions]
+  # esbuild = fast bundling and small function files.
+  node_bundler = "esbuild"
+
+# NOTE: there is deliberately NO catch-all redirect here.
+# Every function declares its own URL with `export const config = { path: "/api/..." }`,
+# and a catch-all redirect (like "/* -> /index.html") could hide those /api/* paths.
+#
+# Because publish = ".", every file in the repo would be reachable on the live site.
+# These internal build files (the old static version, team notes, plan, tools)
+# are hidden with a 404 so judges only see the real app. tests/ stays public.
+[[redirects]]
+  from = "/original/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/notes/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CONTRACT.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/DESIGN.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CHANGES-v3.md"
+  to = "/404"
+  status = 404
+  force = true
+
+# ---------- Security headers for every page ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Camera stays allowed for this site only (phones may open the camera from
+    # the upload button); everything else we never use is switched off.
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# ---------- Caching ----------
+# The HTML page must always be fresh, so a new deploy shows up immediately.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Fonts never change their content, so browsers may keep them for a year.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"
+
+# Images/sample files: file names are not hashed, so cache for one day only.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# JS/CSS file names are not hashed either: always re-check with the server
+# (cheap 304 responses) so a fix is never stuck in someone's cache.
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Precomputed sample results used by "Try with a sample" (zero AI calls).
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+# Agent-friendly file: plain text, readable by any tool.
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Access-Control-Allow-Origin = "*"

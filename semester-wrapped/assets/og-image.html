@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+  Source for assets/og-image.png (1200x630 social preview), v3.4 "Playground".
+  The receipt shows the FICTIONAL Nursing sample (data/samples/nursing-*.json).
+  To regenerate the PNG (Windows, Microsoft Edge is already installed), from the project folder:
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars
+      --window-size=1200,630 --screenshot="%CD%\assets\og-image.png" "file:///%CD%/assets/og-image.html"
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OG image source · Semester Wrapped</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <style>
+    html, body { margin: 0; background: #120F1E; }
+    .og { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #F5F5F7; font-family: var(--font); }
+    canvas { position: absolute; inset: 0; }
+    .brand { position: absolute; left: 72px; top: 58px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; }
+    .brand img { width: 56px; height: 56px; }
+    h1 { position: absolute; left: 68px; top: 150px; margin: 0; font-size: 100px; font-weight: 800; line-height: 1.06; letter-spacing: -.015em; }
+    h1 span { color: #CFF56A; text-shadow: 0 0 40px rgba(207, 245, 106, .55); }
+    .sub { position: absolute; left: 72px; top: 386px; margin: 0; font-size: 30px; line-height: 1.4; color: #E4E1F5; }
+    .pills { position: absolute; left: 72px; top: 506px; display: flex; gap: 12px; }
+    .pills span { padding: 6px 18px; border-radius: 99px; font-size: 20px; font-weight: 600; background: rgba(15,17,18,.55); border: 2px solid rgba(255,255,255,.22); }
+
+    /* the receipt, tilted, coming out of a glowing printer slot */
+    .printer { position: absolute; left: 800px; top: 40px; width: 340px; transform: rotate(1.5deg); transform-origin: top center; }
+    .slot { height: 12px; margin: 0 -16px; border-radius: 8px; background: #A99BFF; box-shadow: 0 0 26px #A99BFF; position: relative; z-index: 1; }
+    .receipt {
+      --zigzag: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+      margin-top: -4px; padding: 18px 22px 26px; background: #FBFAF6; color: #0F1112;
+      font: 13px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+      -webkit-mask: var(--zigzag); mask: var(--zigzag);
+      filter: drop-shadow(0 18px 30px rgba(0,0,0,.45));
+    }
+    .receipt header, .receipt li, .receipt footer { display: flex; justify-content: space-between; gap: 10px; }
+    .receipt header { align-items: center; font-weight: 700; letter-spacing: .08em; }
+    .receipt header img { width: 20px; height: 20px; }
+    .receipt header span:nth-child(2) { margin-right: auto; }
+    .receipt h3 { margin: 8px 0 6px; font: 800 25px/1.1 var(--font); }
+    .receipt ol, .receipt dl { list-style: none; margin: 0; padding: 6px 0; border-top: 1.5px dashed rgba(15,17,18,.55); }
+    .receipt li b { font-weight: 700; }
+    .receipt dl { display: grid; grid-template-columns: auto 1fr; }
+    .receipt dt { color: rgba(15,17,18,.62); }
+    .receipt dd { margin: 0; text-align: right; font-weight: 700; }
+    .persona { padding: 8px 0 4px; border-top: 1.5px dashed rgba(15,17,18,.55); text-align: center; }
+    .persona small { display: block; font-size: 10px; letter-spacing: .2em; color: rgba(15,17,18,.62); font-weight: 700; }
+    .persona strong { display: block; font: 800 38px/1.1 var(--font); letter-spacing: -.02em; }
+    .persona em { display: inline-block; margin-top: 4px; padding: 2px 12px; border-radius: 99px; background: #0F1112; color: #FBFAF6; font-style: normal; font-size: 11px; }
+    .bars { height: 34px; margin: 10px 0 8px;
+      background: repeating-linear-gradient(90deg, #0F1112 0 3px, #0000 3px 5px, #0F1112 5px 6px, #0000 6px 9px, #0F1112 9px 13px, #0000 13px 15px); }
+    .receipt footer { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <div class="og">
+    <canvas id="bg" width="1200" height="630" aria-hidden="true"></canvas>
+    <div class="brand"><img src="mark.svg" alt="">Semester Wrapped</div>
+    <h1>Your semester,<br><span>Wrapped.</span></h1>
+    <p class="sub">One screenshot of your grades<br>&rarr; a story about you.</p>
+    <div class="pills"><span>Free</span><span>No login</span><span>Any major</span></div>
+
+    <div class="printer">
+      <div class="slot"></div>
+      <article class="receipt">
+        <header><img src="mark.svg" alt=""><span>SEMESTER WRAPPED</span><span>2026</span></header>
+        <h3>Winter Semester recap</h3>
+        <ol>
+          <li><b>YOUR GRADES</b></li>
+          <li><span>1 Clinical Practice</span><span>94%</span></li>
+          <li><span>2 Health Psychology</span><span>93%</span></li>
+          <li><span>3 Anatomy &amp; Physiology</span><span>92%</span></li>
+          <li><span>4 Microbiology</span><span>90%</span></li>
+          <li><span>5 Medical English</span><span>89%</span></li>
+          <li><span>6 Pharmacology</span><span>88%</span></li>
+        </ol>
+        <dl>
+          <dt>Hours</dt><dd>342</dd>
+          <dt>Attendance</dt><dd>98.8%</dd>
+          <dt>Average</dt><dd>91%</dd>
+        </dl>
+        <div class="persona">
+          <small>MY SEMESTER PERSONALITY</small>
+          <strong>🌅 Early Bird</strong>
+          <em>with a touch of 💎 Perfectionist</em>
+        </div>
+        <div class="bars"></div>
+        <footer><span>THANK YOU FOR STUDYING</span><span>#SAMPLE</span></footer>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    // The "Playground" background, drawn once (same idea as js/background.js).
+    const c = document.getElementById("bg"), ctx = c.getContext("2d"), W = 1200, H = 630;
+    let s = 7; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const wash = ctx.createLinearGradient(0, 0, W, H);
+    wash.addColorStop(0, "#3A2A8C"); wash.addColorStop(.5, "#1C1640"); wash.addColorStop(1, "#0F4D5C");
+    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, r, col] of [[120, 40, 420, "rgba(123,97,255,.55)"], [700, 120, 380, "rgba(63,224,197,.28)"], [1100, 560, 420, "rgba(255,122,217,.3)"], [420, 640, 380, "rgba(47,140,255,.35)"]]) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    for (let i = 0; i < 18; i++) { // bubbles
+      const r = 5 + rand() * 15, x = rand() * W, y = 40 + rand() * (H - 80);
+      if (x > 60 && x < 760 && y > 130 && y < 560) continue; // keep the text clear
+      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(1.5, r * .16);
+      ctx.beginPath(); ctx.arc(x, y, r * .62, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    }
+    const shapes = [["ring", 30, 300, "#CFF56A"], ["plus", 640, 60, "#FF8C7A"], ["tri", 760, 560, "#FFD45C"], ["squiggle", 560, 590, "#7CC8FF"], ["plus", 1160, 300, "#CFF56A"], ["ring", 720, 330, "#FF7AD9"], ["tri", 30, 590, "#9FF0C8"]];
+    for (const [k, x, y, col] of shapes) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rand() * 3); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = "round";
+      ctx.beginPath(); const z = 14;
+      if (k === "ring") ctx.arc(0, 0, z, 0, 7);
+      else if (k === "plus") { ctx.moveTo(-z, 0); ctx.lineTo(z, 0); ctx.moveTo(0, -z); ctx.lineTo(0, z); }
+      else if (k === "tri") { ctx.moveTo(0, -z); ctx.lineTo(z * .9, z * .7); ctx.lineTo(-z * .9, z * .7); ctx.closePath(); }
+      else { ctx.moveTo(-z * 1.3, 0); for (let t = -1.3; t <= 1.3; t += .1) ctx.lineTo(t * z, Math.sin(t * 5) * z * .35); }
+      ctx.stroke(); ctx.restore();
+    }
+    [[H - 46, "rgba(169,155,255,.35)", 0], [H - 30, "rgba(63,224,197,.3)", 1.7], [H - 16, "rgba(123,97,255,.45)", 3.4]].forEach(([base, col, ph], i) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 10) ctx.lineTo(x, base + Math.sin(x / (90 + i * 25) + ph) * (9 + i * 3));
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    });
+  </script>
+</body>
+</html>

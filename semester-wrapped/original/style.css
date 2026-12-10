@@ -1,0 +1,296 @@
+/* =====================================================================
+   SOFTWARE ENGINEERING WRAPPED - style.css
+   Only three colours are used: red and black from the Albanian flag, and white.
+   Slides switch between red and black like stripes; white is for paper, cards and light.
+
+   1. Fonts & colours        6. Hours slide
+   2. Page & phone           7. Quiz slide
+   3. Guide (wide screens)   8. Course cards slide
+   4. Buttons on the phone   9. Receipt slide
+   5. Slides & text          10. Motion
+   ===================================================================== */
+
+/* ---------- 1. Fonts & colours ---------- */
+@font-face { font-family: "Anton"; src: url("fonts/anton.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+
+:root {
+  --red: #e41e20;   /* flag red */
+  --black: #000;    /* eagle black */
+  --white: #fff;    /* paper white */
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --text: "Fira Sans", "Segoe UI", system-ui, sans-serif;
+  --code: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--black); color: var(--white);
+  font: 17px/1.45 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { pointer-events: none; } /* stops images being dragged when you swipe */
+:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+/* Hidden on screen, but still read out by screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 2. Page & phone ---------- */
+.stage { width: 100%; }
+.phone {
+  position: relative; overflow: hidden;
+  container-type: size; /* lets the slides size text with cqw/cqh (1% of the phone's width/height) */
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: var(--black);
+  -webkit-touch-callout: none;
+}
+
+/* The interactive grid sits on top of the slides but lets every click and touch pass through */
+#bg { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+
+/* The slides sit on top of each other and you scroll down through them, snapping to each one */
+.story {
+  height: 100%; overflow-y: auto; scrollbar-width: none;
+  scroll-snap-type: y mandatory; scroll-behavior: smooth;
+  overscroll-behavior: none; /* no rubber-band bounce at the first or last slide */
+  user-select: none; -webkit-user-select: none;
+}
+.story::-webkit-scrollbar { display: none; }
+
+/* On laptops and projectors the story becomes a phone-shaped card with a white edge */
+@media (min-width: 640px) {
+  .stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 56px; } /* phone in the exact middle */
+  .phone {
+    grid-column: 2; width: 440px;
+    height: min(max(calc(100dvh - 48px), min(100dvh, 420px)), 880px); /* short laptop screens get the full height */
+    border-radius: 28px; box-shadow: 0 0 0 2px var(--white), 0 30px 120px rgb(228 30 32 / .3);
+  }
+}
+
+/* ---------- 3. Guide (wide screens) ---------- */
+.guide { display: none; grid-column: 1; grid-row: 1; justify-self: end; width: 270px; }
+@media (min-width: 1000px) { .guide { display: block; } }
+.guide-title { margin-bottom: 14px; color: var(--red); font: 44px/1 var(--display); }
+.guide-text { margin-bottom: 26px; font-size: 16px; }
+.controls { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 16px; font-size: 15px; }
+.controls dt { font-weight: 600; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 7px;
+  border-radius: 8px; background: var(--white); color: var(--black); font: 600 15px var(--text);
+}
+
+/* ---------- 4. Buttons on the phone ---------- */
+/* Sound switch in the top left corner, with the speaker icon drawn in SVG */
+.sound {
+  position: absolute; z-index: 6; top: 12px; left: 12px;
+  display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 99px;
+  background: var(--black); color: var(--white); font-size: 13px; font-weight: 600;
+}
+.sound svg {
+  width: 18px; height: 18px; fill: none;
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.sound .speaker { fill: currentColor; }
+.sound .slash-gap { stroke: var(--black); stroke-width: 6; } /* a black gap around the line, like the famous mute icons */
+.sound[aria-pressed="true"] { background: var(--white); color: var(--black); }
+.sound[aria-pressed="true"] :is(.slash, .slash-gap) { display: none; } /* sound on: no line through the speaker */
+.sound[aria-pressed="false"] .waves { display: none; }                  /* sound off: no waves coming out */
+.sound.waiting { animation: pulse 1.6s ease-in-out infinite; } /* sound is on, but waiting for your first tap or click */
+
+/* Side dots: one per slide, the current one is long */
+.dots { position: absolute; z-index: 5; right: 8px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; }
+.dots button { display: grid; place-items: center; width: 22px; height: 18px; }
+.dots button::before {
+  content: ""; width: 6px; height: 6px; border-radius: 3px;
+  background: rgb(255 255 255 / .55); transition: height .25s, background .25s;
+}
+.dots [aria-current="true"]::before { height: 18px; background: var(--white); }
+
+/* ---------- 5. Slides & text ---------- */
+.slide {
+  position: relative; height: 100%;
+  overflow: hidden; overflow: clip; /* a slide never scrolls on its own, so it can't be nudged up, down or sideways */
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; gap: min(16px, 2.2cqh);
+  padding: min(56px, 7cqh) calc(7cqw + 14px) min(7cqw, 5cqh); /* same space left and right, so everything is centred */
+}
+.slide > * { flex-shrink: 0; }
+.slide > :first-child { margin-top: auto; } /* stacks content at the bottom, like a poster */
+.red { background: var(--red); color: var(--black); }
+.black { background: var(--black); color: var(--white); }
+
+h1, h2, h3, .giant { font-family: var(--display); font-weight: 400; line-height: 1; }
+h2 { font-size: min(12cqw, 6.4cqh); text-wrap: balance; }
+.giant { font-size: min(50cqw, 30cqh); line-height: .8; color: var(--red); }
+.lead { font-size: clamp(16px, min(5.2cqw, 2.9cqh), 23px); font-weight: 600; line-height: 1.3; }
+.note { max-width: 34ch; font-size: clamp(14px, min(4.2cqw, 2.3cqh), 18px); }
+b { font-weight: 600; }
+
+/* Buttons: black on red slides, red on black slides */
+.btn {
+  align-self: flex-start; padding: 15px 26px; border-radius: 99px;
+  background: var(--black); color: var(--white); font-weight: 600; transition: transform .15s;
+}
+.black .btn { background: var(--red); }
+.btn.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.btn:active { transform: scale(.96); }
+
+/* Cover: the CIT logo in the top right corner, "2026 / Wrapped" below */
+.cover .logo {
+  position: absolute; top: 24px; right: calc(7cqw + 14px); width: min(30cqw, 15cqh);
+  padding: 6px; border-radius: 18px; background: var(--white);
+}
+.cover h1 { display: flex; flex-direction: column; line-height: .9; white-space: nowrap; }
+.cover h1 span:first-child { font-size: min(41cqw, 23cqh); } /* both lines end up the same width */
+.cover h1 span:last-child { font-size: min(23cqw, 12.95cqh); }
+.hint { font-size: 14px; font-weight: 600; }
+.bounce { display: inline-block; animation: bounce 1.5s infinite; }
+
+/* ---------- 6. Hours slide ---------- */
+/* The number, then a grid drawn like a GitHub contribution graph (red squares on black) */
+.hours .giant { font-size: min(50cqw, 20cqh); }
+.hours h2 { margin-top: -6px; }
+.grid { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; width: min(100%, 75cqh); }
+.grid i, .key i { aspect-ratio: 1; border-radius: 22%; background: var(--red); }
+.grid .miss, .key .miss { background: none; box-shadow: inset 0 0 0 2px var(--red); }
+.key { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.key i { width: 13px; }
+.key .miss { margin-left: 14px; }
+
+/* ---------- 7. Quiz slide ---------- */
+.quiz { display: grid; gap: min(8px, 1cqh); }
+.quiz button {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: min(13px, 1.6cqh) 16px; border-radius: 14px; box-shadow: inset 0 0 0 2px currentColor;
+  font-size: clamp(14px, 2.2cqh, 17px); font-weight: 600; text-align: left;
+  transition: background .2s, color .2s, opacity .2s;
+}
+.quiz button:hover:enabled { background: var(--black); color: var(--white); }
+.quiz button:disabled { opacity: .35; cursor: default; }
+
+/* The right answer turns black with a tick, a wrong guess turns white with a cross */
+.quiz .right:disabled { opacity: 1; background: var(--black); color: var(--white); box-shadow: none; }
+.quiz .wrong:disabled { opacity: 1; background: var(--white); box-shadow: none; }
+.quiz .wrong span { text-decoration: line-through; }
+.quiz .right::after, .quiz .wrong::after { flex-shrink: 0; font: 700 1.3em/1 "Segoe UI Symbol", system-ui, sans-serif; }
+.quiz .right::after { content: "✓"; }
+.quiz .wrong::after { content: "✗"; }
+
+/* After you answer, the result line gets bigger */
+.answer { font-size: clamp(18px, min(5.6cqw, 3cqh), 24px); font-weight: 600; }
+
+/* ---------- 8. Course cards slide ---------- */
+/* A deck of landscape cards fanning out from the top right down to the bottom left, in the middle of the slide.
+   The deck is a little narrower than the slide, so the whole fan (cards behind included) is centred. */
+.finale > :last-child { margin-bottom: auto; } /* the receipt slide sits in the middle */
+/* Three rows: equal space above and below, with the deck in the exact middle and the tip underneath it */
+.deck { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; padding-block: min(56px, 7cqh); }
+.deck .cards { grid-row: 2; margin-top: 42px; } /* room above the card for the cards fanning out behind it */
+.deck .note { grid-row: 3; align-self: start; text-align: center; }
+.cards {
+  position: relative; align-self: center; touch-action: none; /* touch-action: none lets you drag cards without scrolling */
+  width: min(calc(100% - 22px), 55cqh); aspect-ratio: 1.1; /* never taller than about half the screen */
+  margin-right: 22px; /* balances the cards fanning out to the right, so the whole fan is centred */
+}
+.card {
+  position: absolute; inset: 0; overflow: hidden;
+  container-type: size; /* the text inside sizes itself with cqh (1% of the card's height) so it always fits */
+  display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 20px;
+  background: var(--white); color: var(--black); box-shadow: 0 0 0 2px var(--black); /* a crisp black edge between cards */
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), opacity .45s, background .3s;
+}
+.card.on { background: var(--red); cursor: grab; } /* the card on top */
+.card.on:active { cursor: grabbing; }
+.card.gone { opacity: 0; pointer-events: none; }   /* already swiped away */
+.card .count { font-size: 6.6cqh; font-weight: 600; }
+.card h3 { font-size: 12.5cqh; }
+.card .stats { font-size: 7.1cqh; line-height: 1.3; }
+.card .about { font-size: 5.9cqh; line-height: 1.35; }
+
+/* When you arrive, the top card wiggles once to show that it can be swiped */
+.cards.hint .card.on { animation: wiggle 1s .7s ease-in-out; }
+
+/* The hidden code under the deck. It's already written there, but you only see it once every card
+   has been swiped away, inside a dashed red frame where the deck used to be. Each byte (8 bits) is one letter. */
+.secret {
+  position: absolute; inset: -42px -22px 0 0; /* covers the whole fan of cards, so the code sits right in the middle */
+  display: grid; grid-template-columns: repeat(3, auto); /* always 3 bytes per row: 3 by 3 */
+  align-content: center; justify-content: center; gap: 6px 10px;
+  padding: 18px; border: 2px dashed var(--red); border-radius: 20px;
+  color: var(--white); font: 600 clamp(12px, 3.5cqw, 17px)/1.6 var(--code);
+  opacity: 0; transition: opacity .25s;
+}
+.cards.done .secret { opacity: 1; }
+.cards.done { opacity: 1; translate: none; transition: none; } /* once uncovered, the code never slides in again: it just stays put */
+.cards.done { touch-action: pan-y; } /* no cards left to drag, so swiping here scrolls the page again */
+.secret span { width: 8ch; }                       /* every byte gets the same width, so they line up */
+.secret span:nth-child(even) { color: var(--red); } /* white and red bytes take turns, so they're easy to tell apart */
+
+/* ---------- 9. Receipt slide ---------- */
+/* The receipt prints out of a black slot and has a torn zig-zag bottom edge */
+.printer { position: relative; overflow: hidden; padding-top: 6px; }
+.printer::before {
+  content: ""; position: absolute; z-index: 1; inset: 0 0 auto;
+  height: 6px; border-radius: 6px; background: var(--black);
+}
+.receipt {
+  --zigzag: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  display: grid; gap: min(10px, 1.2cqh); padding: min(16px, 2.5cqh) 18px min(28px, 4cqh);
+  background: var(--white); color: var(--black);
+  font: clamp(8.5px, min(3.2cqw, 1.85cqh), 13.5px)/1.45 var(--code); /* the text shrinks on short screens */
+  -webkit-mask: var(--zigzag); mask: var(--zigzag);
+}
+.receipt header, .receipt footer, .receipt li { display: flex; justify-content: space-between; gap: 12px; }
+.receipt header { justify-content: flex-end; }
+.receipt .eagle { height: min(64px, 8cqh); } /* the double-headed eagle from the Albanian flag */
+.receipt h3 { font-size: min(32px, 4.4cqh); }
+.receipt ol, .receipt dl { list-style: none; padding-top: 10px; border-top: 1.5px dashed; }
+.receipt dl { display: grid; grid-template-columns: 1fr auto; }
+.receipt dd { text-align: right; }
+
+/* The bars are worked out from your own numbers in script.js */
+.barcode { height: min(38px, 4.5cqh); background: repeating-linear-gradient(90deg, #000 0 2px, #0000 2px 4px); }
+.actions { display: flex; gap: 10px; }
+.actions .btn { flex: 1; padding: min(15px, 2.4cqh) 12px; }
+/* Short screens: keep the receipt and buttons, drop the extra line (the buttons then keep the slide centred) */
+@container (max-height: 720px) {
+  .finale .note { display: none; }
+  .finale .actions { margin-bottom: auto; }
+}
+
+/* ---------- 10. Motion ---------- */
+/* When a slide scrolls into view, its content slides up into place one piece after another */
+.slide > * {
+  opacity: 0; translate: 0 24px;
+  transition: opacity .5s, translate .6s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.slide.active > * { opacity: 1; translate: 0 0; }
+.active .grid i { animation: pop .35s calc(var(--i) * 7ms) backwards; }
+.active .receipt { animation: print 1.8s .3s steps(18) backwards; }
+.confetti { position: fixed; z-index: 11; width: 8px; height: 14px; pointer-events: none; animation: burst 1.3s ease-out forwards; }
+
+@keyframes pop { from { transform: scale(0); } }
+@keyframes print { from { transform: translateY(-100%); } }
+@keyframes bounce { 50% { transform: translateY(5px); } }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+@keyframes wiggle {
+  25% { transform: translateX(-14px) rotate(-3deg); }
+  75% { transform: translateX(14px) rotate(3deg); }
+}
+@keyframes burst {
+  40% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  to { transform: translate(calc(var(--x) * 1.3), calc(var(--y) + 380px)) rotate(calc(var(--r) * 2)); opacity: 0; }
+}
+
+/* People who turn on "reduce motion" in their settings see everything without the animations */
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide * { animation: none !important; transition: none !important; }
+  .slide > * { opacity: 1; translate: none; }
+  .story { scroll-behavior: auto; }
+  .sound.waiting { animation: none; }
+}

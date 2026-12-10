@@ -1,0 +1,17 @@
+{
+  "courses": [
+    { "name": "Anatomy & Physiology", "grade": 92, "hours": 64, "field": "Medicine & Health" },
+    { "name": "Pharmacology", "grade": 88, "hours": 48, "field": "Medicine & Health" },
+    { "name": "Clinical Practice", "grade": 94, "hours": 120, "field": "Medicine & Health" },
+    { "name": "Microbiology", "grade": 90, "hours": 48, "field": "Biology" },
+    { "name": "Health Psychology", "grade": 93, "hours": 32, "field": "Psychology" },
+    { "name": "Medical English", "grade": 89, "hours": 30, "field": "Literature & Languages" }
+  ],
+  "absences": 4,
+  "term": "Winter Semester 2026/27",
+  "gradeScale": "ten",
+  "confidence": "high",
+  "warnings": [
+    "Your grades were converted to a 0–100 scale (original: 10-point scale)."
+  ]
+}

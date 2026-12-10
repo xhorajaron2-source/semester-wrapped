@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The browser bar takes the app's dark background colour (the "lime" palette's --bg) -->
+  <meta name="theme-color" content="#0F1112">
+  <meta name="color-scheme" content="dark">
+  <title>Semester Wrapped — your semester, from one screenshot</title>
+  <meta name="description" content="Screenshot your grades, check them, and watch your semester play back as a Wrapped-style story: big numbers, a one-word persona, awards, a gentle roast and you vs you. Any field of study. Free, no login, your screenshot is never stored.">
+
+  <!-- Link previews (WhatsApp, Instagram DMs, X, Discord...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Semester Wrapped">
+  <meta property="og:title" content="Semester Wrapped — your semester, from one screenshot">
+  <meta property="og:description" content="One screenshot of your grades becomes a story you can share. Free, no login, nothing stored.">
+  <meta property="og:image" content="/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Semester Wrapped: a semester receipt with your grades, your average and your one-word personality, on a colourful background">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Start downloading the heavy headline weight early, so the big title doesn't flash in a fallback font -->
+  <link rel="preload" href="fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- theme.css FIRST: it defines the colours, font and palettes the other stylesheets build on -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/flow.css">
+  <link rel="stylesheet" href="css/share.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">Semester Wrapped needs JavaScript to read your screenshot and play your story. Please switch it on and reload. <a href="privacy.html">Privacy</a></p>
+  </noscript>
+  <!--
+    HOW THIS PAGE IS BUILT
+    - Everything happens inside the phone-shaped box (#phone). The page itself never scrolls.
+    - #app holds one <section class="screen"> per step: start → upload → reading → confirm → wrapping → story.
+      js/main.js shows one at a time (the others get the `hidden` attribute).
+    - Each flow screen has its own colour palette (data-palette, see css/theme.css). main.js copies it
+      onto #phone, so the phone background and the playground (canvas#bg) change with the screen.
+    - The story (js/story.js) builds its slides inside #story-root and sets the palette itself.
+  -->
+  <div class="stage">
+
+    <!-- On wide screens (laptops, projectors): a short guide next to the phone -->
+    <aside class="guide" data-palette="lime" aria-label="How Semester Wrapped works">
+      <p class="guide-title"><img class="mark" src="assets/mark.svg" alt="" width="40" height="40"> <span>Semester Wrapped</span></p>
+      <p class="guide-text">Screenshot your grades, check what we read, then watch your semester play back. <b>Sound on</b> for the full experience.</p>
+      <dl class="controls">
+        <dt><kbd>Ctrl</kbd> <kbd>V</kbd></dt>
+        <dd>Paste a screenshot</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
+        <dd>Move between slides</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+        <dd>Throw away a course card</dd>
+        <dt><kbd>M</kbd></dt>
+        <dd>Switch the sound on or off</dd>
+      </dl>
+      <p class="guide-foot">Free, no login. Your screenshot is never stored. <a href="privacy.html">Privacy</a></p>
+    </aside>
+
+    <div class="phone grain" id="phone" data-screen="start" data-palette="lime">
+      <!-- Background: the "Playground" (gradients, waves, bubbles, shapes, fish, clouds; js/background.js) -->
+      <canvas id="bg" aria-hidden="true"></canvas>
+
+      <!-- Sound switch: a speaker with waves when on, crossed out when off -->
+      <button class="sound" id="sound" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="speaker" d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/>
+          <path class="slash-gap" d="M20 3L3 21"/>
+          <path class="slash" d="M20 3L3 21"/>
+        </svg>
+        <span id="sound-label">Sound off</span>
+      </button>
+      <!-- Side dots for the story slides (filled in by js/story.js, hidden on the other screens) -->
+      <nav class="dots" id="dots" aria-label="Slides"></nav>
+
+      <!-- Read out by screen readers whenever the screen changes -->
+      <p class="sr-only" id="announce" aria-live="polite"></p>
+
+      <main id="app">
+
+        <!-- 1. START (lime) -->
+        <section class="screen start" data-screen="start" data-palette="lime" data-title="Semester Wrapped" aria-labelledby="start-title">
+          <p class="badge">Free · No login · 30 sec</p>
+          <p class="brand"><img class="mark" src="assets/mark.svg" alt="" width="22" height="22"> Semester Wrapped</p>
+          <h1 id="start-title" tabindex="-1" data-focus><span>Your semester,</span> <span class="glow">Wrapped.</span></h1>
+          <p class="lead">One screenshot of your grades becomes a story: <b>big numbers</b>, a <b>persona</b>, awards, a gentle roast and <b>you vs you</b>.</p>
+          <ol class="steps" aria-label="How it works">
+            <li><b>1</b> Screenshot</li>
+            <li><b>2</b> Check</li>
+            <li><b>3</b> Wrapped</li>
+          </ol>
+          <div class="stack">
+            <button class="btn btn-primary big" id="go-upload" type="button">Upload my grades screenshot</button>
+            <button class="btn btn-secondary big" id="go-sample" type="button">Try with a sample</button>
+          </div>
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.5" y="11" width="15" height="10" rx="2.5"/></svg>
+            <span>Your screenshot is never stored. <a href="privacy.html">Privacy</a></span>
+          </p>
+        </section>
+
+        <!-- 2. UPLOAD (lavender; the drop zone itself is built by js/upload.js) -->
+        <section class="screen upload" data-screen="upload" data-palette="lavender" data-title="Step 1 of 3: add your screenshot" aria-labelledby="upload-title" hidden>
+          <button class="back" type="button" data-action="home">← Back</button>
+          <p class="eyebrow">Step 1 of 3</p>
+          <h2 id="upload-title" tabindex="-1" data-focus>Drop in your grades</h2>
+          <p class="note">Open your student portal, screenshot the page that lists your courses and grades, and add it here. <b>Names and IDs are ignored.</b></p>
+          <div id="upload-root"></div>
+        </section>
+
+        <!-- 3. READING (sky; while the AI reads the screenshot) -->
+        <section class="screen reading" data-screen="reading" data-palette="sky" data-title="Reading your screenshot, please wait" aria-labelledby="reading-title" aria-busy="true" hidden>
+          <div class="scan" aria-hidden="true">
+            <img id="reading-img" alt="">
+            <span class="scan-shade"></span>
+            <span class="scan-line"></span>
+          </div>
+          <p class="eyebrow">Step 1 of 3</p>
+          <h2 id="reading-title" tabindex="-1" data-focus>Reading your grades</h2>
+          <p class="ticker" id="reading-ticker" aria-hidden="true"></p>
+          <p class="loader" aria-hidden="true"><i></i><i></i><i></i></p>
+        </section>
+
+        <!-- 4. CONFIRM (mint; "Is this right?" table, built by js/confirm.js) -->
+        <section class="screen confirm" data-screen="confirm" data-palette="mint" data-title="Step 2 of 3: check your grades" aria-labelledby="confirm-title" hidden>
+          <div id="confirm-root"></div>
+        </section>
+
+        <!-- 5. WRAPPING (coral; while the story is written) -->
+        <section class="screen wrapping" data-screen="wrapping" data-palette="coral" data-title="Wrapping your semester, please wait" aria-labelledby="wrapping-title" aria-busy="true" hidden>
+          <div class="orb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="eyebrow">Step 3 of 3</p>
+          <h2 id="wrapping-title" tabindex="-1" data-focus>Wrapping your semester</h2>
+          <p class="ticker" id="wrapping-ticker" aria-hidden="true"></p>
+        </section>
+
+        <!-- 6. STORY (js/story.js builds every slide in here and sets the palettes itself) -->
+        <section class="screen story-screen" data-screen="story" data-title="Your Wrapped" hidden>
+          <div id="story-root"></div>
+        </section>
+
+        <!-- 7. ERROR (gold; every failure ends here, always with a way forward) -->
+        <section class="screen error" data-screen="error" data-palette="gold" data-title="Something went wrong" aria-labelledby="error-title" hidden>
+          <div class="error-card">
+            <p class="oops glow" aria-hidden="true">Oops.</p>
+            <h2 id="error-title" tabindex="-1" data-focus>Something went sideways</h2>
+            <p class="note" id="error-text">That one is on us, not you.</p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-primary big" id="error-sample" type="button">Try the sample instead</button>
+            <button class="btn btn-secondary big" id="error-retry" type="button">Try again</button>
+            <button class="textlink" type="button" data-action="home">Start over</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

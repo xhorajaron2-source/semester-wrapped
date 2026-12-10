@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A Spotify Wrapped style recap of the semester so far in Software Engineering at the Canadian Institute of Technology.">
+  <title>Software Engineering Wrapped</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript>
+    <p>This recap needs JavaScript to fill in your numbers. Please switch it on in your browser.</p>
+  </noscript>
+  <!--
+    HOW THIS PAGE IS BUILT
+    - Every <section class="slide"> is one screen. You scroll (or swipe) down to the next one.
+    - Your numbers live in script.js (DATA). Elements with data-bind or data-count get filled in from there.
+    - Only three colours are used: red and black from the Albanian flag, and white.
+  -->
+  <div class="stage">
+
+    <!-- On wide screens (laptops, projectors): a short guide to the controls, next to the phone -->
+    <aside class="guide" aria-label="How to use this recap">
+      <p class="guide-title"><span data-bind="subject"></span> Wrapped <span data-bind="year"></span></p>
+      <p class="guide-text">Scroll through your semester so far, with the sound on for the full experience.</p>
+      <dl class="controls">
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
+        <dd>Move between slides</dd>
+        <dt><kbd>Home</kbd> <kbd>End</kbd></dt>
+        <dd>Jump to the first or last slide</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+        <dd>Throw away a course card</dd>
+        <dt><kbd>M</kbd></dt>
+        <dd>Switch the sound on or off</dd>
+      </dl>
+    </aside>
+
+    <div class="phone" id="phone">
+      <!-- Background: a grid of squares where random squares light up, like commits on GitHub -->
+      <canvas id="bg" aria-hidden="true"></canvas>
+
+      <!-- Buttons that stay in place on every slide -->
+      <!-- Sound button: a speaker with waves when sound is on, crossed out when it's off -->
+      <button class="sound" id="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="speaker" d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/>
+          <path class="slash-gap" d="M20 3L3 21"/>
+          <path class="slash" d="M20 3L3 21"/>
+        </svg>
+        <span id="sound-label">Sound off</span>
+      </button>
+      <nav class="dots" id="dots" aria-label="Slides"></nav>
+
+      <!-- Read out by screen readers when you reach a new slide -->
+      <p class="sr-only" id="announce" aria-live="polite"></p>
+
+      <main class="story" id="story">
+
+        <!-- 1. Cover -->
+        <section class="slide red cover">
+          <h1><span data-bind="year"></span> <span>Wrapped</span></h1>
+          <p class="lead">Your semester so far in <span data-bind="subject"></span> at the <span data-bind="school"></span>.</p>
+          <button class="btn" id="start">Start your recap</button>
+          <p class="hint">Scroll or swipe down <span class="bounce">↓</span></p>
+          <img class="logo" src="assets/cit-logo.png" alt="Canadian Institute of Technology, 15th anniversary">
+        </section>
+
+        <!-- 2. Hours in class and attendance: one square per hour of class -->
+        <section class="slide black hours">
+          <p class="lead">This semester so far, you spent</p>
+          <p class="giant" data-count="hours">0</p>
+          <h2>hours in class</h2>
+          <div class="grid" id="grid" aria-hidden="true"></div>
+          <p class="key"><i></i> One hour in class <i class="miss"></i> Missed</p>
+          <p class="lead"><span data-count="rate">0</span>% attendance, with only <span data-bind="absences"></span> absences this semester so far.</p>
+        </section>
+
+        <!-- 3. Pop quiz with all your courses (the options are made in script.js) -->
+        <section class="slide red">
+          <h2>Which course gave you your highest midterm grade?</h2>
+          <div class="quiz" id="quiz"></div>
+          <p class="note" id="quiz-result" aria-live="polite">Tap your guess.</p>
+        </section>
+
+        <!-- 4. Your courses: a stack of course cards, swipe the top one away to see the next.
+             Hidden under the deck is a secret message in binary, only for people who swipe every card. -->
+        <section class="slide black deck" aria-label="Your courses">
+          <div class="cards" id="cards"></div>
+          <p class="note" id="deck-note">Swipe the top card away in any direction to see the next course.</p>
+        </section>
+
+        <!-- 5. Receipt -->
+        <section class="slide red finale">
+          <div class="printer">
+            <article class="receipt">
+              <header><img class="eagle" src="assets/eagle.svg" alt=""></header>
+              <h3><span data-bind="year"></span> recap</h3>
+              <p><span data-bind="degree"></span><br><span data-bind="faculty"></span></p>
+              <ol id="receipt-courses"></ol>
+              <dl id="receipt-stats"></dl>
+              <div class="barcode" id="barcode"></div>
+              <footer><span data-bind="city"></span><span>Class of <span data-bind="year"></span></span></footer>
+            </article>
+          </div>
+          <div class="actions">
+            <button class="btn" id="share">Copy link</button>
+            <button class="btn ghost" id="replay">Back to top</button>
+          </div>
+          <p class="note">Or take a screenshot of your receipt to share it with your class.</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "id": "sample-nursing",
+  "year": "2026",
+  "term": "Winter Semester 2026/27",
+  "studyStyle": "early",
+  "stats": {
+    "average": 91.0,
+    "hours": 342,
+    "hoursEstimated": false,
+    "attendance": 98.8,
+    "courseCount": 6,
+    "top": { "name": "Clinical Practice", "grade": 94 },
+    "lowest": { "name": "Pharmacology", "grade": 88 }
+  },
+  "self": {
+    "gap": 6,
+    "aboveAverage": 3,
+    "consistency": "steady",
+    "fieldsCount": 4,
+    "topField": "Medicine & Health",
+    "fieldCounts": [
+      { "field": "Medicine & Health", "count": 3 },
+      { "field": "Biology", "count": 1 },
+      { "field": "Psychology", "count": 1 },
+      { "field": "Literature & Languages", "count": 1 }
+    ]
+  },
+  "persona": {
+    "key": "earlybird",
+    "word": "Early Bird",
+    "title": "The Early Bird",
+    "emoji": "🌅",
+    "line": "Your work was done before the coffee got cold, and your patients (and your grades) felt that calm, steady care.",
+    "badge": { "key": "perfectionist", "word": "Perfectionist", "emoji": "💎" }
+  },
+  "courses": [
+    { "name": "Anatomy & Physiology", "grade": 92, "hours": 64, "field": "Medicine & Health", "emoji": "🩺",
+      "blurb": "206 bones, 600+ muscles, one 9.2. You know the human body better than its owner does." },
+    { "name": "Pharmacology", "grade": 88, "hours": 48, "field": "Medicine & Health", "emoji": "🩺",
+      "blurb": "Your 'lowest' grade is still an 8.8. The right dose of hard work, taken every morning." },
+    { "name": "Clinical Practice", "grade": 94, "hours": 120, "field": "Medicine & Health", "emoji": "🩺",
+      "blurb": "120 hours on your feet and your best grade of the semester. Comfy shoes deserve some credit too." },
+    { "name": "Microbiology", "grade": 90, "hours": 48, "field": "Biology", "emoji": "🧬",
+      "blurb": "You met millions of tiny organisms this term. A clean 9.0 says you made them behave." },
+    { "name": "Health Psychology", "grade": 93, "hours": 32, "field": "Psychology", "emoji": "🧠",
+      "blurb": "You learned how stress affects the body, then calmly got a 9.3 without any." },
+    { "name": "Medical English", "grade": 89, "hours": 30, "field": "Literature & Languages", "emoji": "📚",
+      "blurb": "'Bilateral', 'subcutaneous', 'contraindicated': long words, no problem. 8.9." }
+  ],
+  "awards": [
+    { "title": "Most Likely To Bring Snacks To A 7am Shift", "course": "Clinical Practice",
+      "line": "120 hours, a 9.4, and always somehow the first one there.", "emoji": "🥐" },
+    { "title": "Best Bedside Manner (Even With Bacteria)", "course": "Microbiology",
+      "line": "Kind to people, polite to microbes, strict with hand-washing.", "emoji": "🦠" },
+    { "title": "Most Calm Under Pressure", "course": "Health Psychology",
+      "line": "You studied stress and then simply decided not to have any.", "emoji": "🧘" }
+  ],
+  "roast": "You finish assignments so early that your deadlines feel a little bit unneeded.",
+  "funFacts": [
+    "342 hours in class and on the ward is over 14 full days of learning how to help people.",
+    "You missed only 4 hours all semester. That's 98.8% attendance, about one coffee break per course.",
+    "All 6 of your grades sit within 6 points of each other. That's the steadiest pulse in the building."
+  ],
+  "prediction": "Next semester you're on a new ward, still early, still calm, and someone calls you 'the nurse who explains things really well'.",
+  "mood": { "color": "#2A9D8F", "song": "Vital Signs At Sunrise (Morning Shift Mix)" }
+}
