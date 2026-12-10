@@ -1,0 +1,65 @@
+{
+  "id": "sample-philosophy",
+  "year": "2026",
+  "term": "Autumn 2026",
+  "studyStyle": "last-minute",
+  "stats": {
+    "average": 86.3,
+    "hours": 192,
+    "hoursEstimated": true,
+    "attendance": null,
+    "courseCount": 6,
+    "top": { "name": "Ethics", "grade": 95 },
+    "lowest": { "name": "Logic", "grade": 75 }
+  },
+  "self": {
+    "gap": 20,
+    "aboveAverage": 4,
+    "consistency": "spiky",
+    "fieldsCount": 3,
+    "topField": "Philosophy",
+    "fieldCounts": [
+      { "field": "Philosophy", "count": 4 },
+      { "field": "Literature & Languages", "count": 1 },
+      { "field": "History", "count": 1 }
+    ]
+  },
+  "persona": {
+    "key": "procrastinator",
+    "word": "Procrastinator",
+    "title": "The Procrastinator",
+    "emoji": "⏰",
+    "line": "Deadlines are your adrenaline: you thought deeply all semester, wrote it all down at 3am, and it still worked.",
+    "badge": { "key": "comeback", "word": "Comeback Kid", "emoji": "🔥" }
+  },
+  "courses": [
+    { "name": "Ethics", "grade": 95, "hours": null, "field": "Philosophy", "emoji": "🏛️",
+      "blurb": "An A in Ethics. Is it morally okay to be this good at Ethics? Asking for a friend." },
+    { "name": "Logic", "grade": 75, "hours": null, "field": "Philosophy", "emoji": "🏛️",
+      "blurb": "If you passed Logic, and you did, then you can handle anything. That's just valid reasoning." },
+    { "name": "Ancient Philosophy", "grade": 91, "hours": null, "field": "Philosophy", "emoji": "🏛️",
+      "blurb": "You spent a whole semester with Plato and Aristotle, and they would both give you an A-." },
+    { "name": "Philosophy of Mind", "grade": 88, "hours": null, "field": "Philosophy", "emoji": "🏛️",
+      "blurb": "You thought hard about thinking, and your mind clearly approves. B+ for consciousness." },
+    { "name": "Academic Writing", "grade": 88, "hours": null, "field": "Literature & Languages", "emoji": "📚",
+      "blurb": "Every essay started with 'Since the dawn of time…' and still got a B+. That's talent." },
+    { "name": "Modern History", "grade": 81, "hours": null, "field": "History", "emoji": "📜",
+      "blurb": "You learned 300 years of history in what felt like 3 nights. Historians will study this." }
+  ],
+  "awards": [
+    { "title": "Most Likely To Ask 'But What Is A Deadline, Really?'", "course": "Ethics",
+      "line": "Turned in at 23:59, graded A. The moral of the story writes itself.", "emoji": "⏳" },
+    { "title": "Comeback Of The Semester", "course": "Logic",
+      "line": "Logic was the hard one, and you kept going. That's the real proof.", "emoji": "🔥" },
+    { "title": "Best Time Traveller", "course": "Ancient Philosophy",
+      "line": "Spent so much time in ancient Athens you almost needed a visa.", "emoji": "🏺" }
+  ],
+  "roast": "You wrote a brilliant essay on 'the nature of time' and somehow still ran out of it.",
+  "funFacts": [
+    "About 192 hours of class is 8 full days of asking 'but why?' (hours estimated from 6 courses).",
+    "4 of your 6 courses were Philosophy. The other 2 were basically Philosophy wearing a disguise.",
+    "Your best and lowest grades are 20 points apart. That's a lot of room for a big comeback next term."
+  ],
+  "prediction": "Next semester you start every essay one whole day early. Or you write a great essay arguing that you did.",
+  "mood": { "color": "#D1495B", "song": "I Think, Therefore I'm Late (3am Acoustic Version)" }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "sample-software",
+  "year": "2026",
+  "term": "Fall 2026",
+  "studyStyle": null,
+  "stats": {
+    "average": 89.3,
+    "hours": 273,
+    "hoursEstimated": false,
+    "attendance": 97.4,
+    "courseCount": 6,
+    "top": { "name": "Introduction to Software Engineering", "grade": 96 },
+    "lowest": { "name": "Academic Writing", "grade": 82 }
+  },
+  "self": {
+    "gap": 14,
+    "aboveAverage": 3,
+    "consistency": "balanced",
+    "fieldsCount": 3,
+    "topField": "Computer Science",
+    "fieldCounts": [
+      { "field": "Computer Science", "count": 3 },
+      { "field": "Mathematics", "count": 2 },
+      { "field": "Literature & Languages", "count": 1 }
+    ]
+  },
+  "persona": {
+    "key": "nerd",
+    "word": "Nerd",
+    "title": "The Nerd",
+    "emoji": "🤓",
+    "line": "You love how things work, you showed up for almost everything, and your brain clearly runs on curiosity and snacks.",
+    "badge": null
+  },
+  "courses": [
+    { "name": "Programming Fundamentals", "grade": 94, "hours": 60, "field": "Computer Science", "emoji": "💻",
+      "blurb": "60 hours, one 94, and at least one variable called 'thing2' that you still refuse to explain." },
+    { "name": "Calculus I", "grade": 88, "hours": 56, "field": "Mathematics", "emoji": "📐",
+      "blurb": "You took the derivative of your stress and found it going down by finals week." },
+    { "name": "Discrete Mathematics", "grade": 91, "hours": 42, "field": "Mathematics", "emoji": "📐",
+      "blurb": "Zero hours missed. You were there for every single 'it is easy to see that…'." },
+    { "name": "Introduction to Software Engineering", "grade": 96, "hours": 42, "field": "Computer Science", "emoji": "💻",
+      "blurb": "Your best grade came from the course about planning software. Your plan was simple: be brilliant." },
+    { "name": "Computer Organization", "grade": 85, "hours": 45, "field": "Computer Science", "emoji": "💻",
+      "blurb": "You now know what a CPU does with every bit, and a solid 85 says the bits respect you back." },
+    { "name": "Academic Writing", "grade": 82, "hours": 28, "field": "Literature & Languages", "emoji": "📚",
+      "blurb": "Strong arguments, even stronger bullet points. Version 2.0 of your essays is going to be great." }
+  ],
+  "awards": [
+    { "title": "Most Likely To Name A File final_FINAL_v3", "course": "Programming Fundamentals",
+      "line": "A 94 and a folder structure only you can understand.", "emoji": "🗂️" },
+    { "title": "Perfect Attendance: Proof Edition", "course": "Discrete Mathematics",
+      "line": "0 hours missed. You showed up for every proof like it owed you money.", "emoji": "🏆" },
+    { "title": "Most Likely To Write An Essay Like A README", "course": "Academic Writing",
+      "line": "Introduction, Installation, Usage, Conclusion. Honestly? Very clear.", "emoji": "📝" }
+  ],
+  "roast": "You aced the course about planning software, then wrote your essays like commit messages: 'fixed stuff, more later'.",
+  "funFacts": [
+    "273 hours in class is 11.4 full days. That's about 136 movies back to back.",
+    "You missed only 7 hours all semester. That's less than one good night of sleep.",
+    "60 hours of Programming Fundamentals is 2.5 days of looking for one missing semicolon."
+  ],
+  "prediction": "Next semester you meet Data Structures, fall in love with hash maps, and your new favourite sentence becomes 'it works, don't touch it'.",
+  "mood": { "color": "#7B2CBF", "song": "Segfault In My Heart (Finals Week Lo-Fi Mix)" }
+}

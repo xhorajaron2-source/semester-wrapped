@@ -1,0 +1,14 @@
+{
+  "name": "semester-wrapped",
+  "version": "1.0.0",
+  "description": "Turn a screenshot of your grades into a Wrapped-style semester story. Built on Netlify AI Gateway + Netlify Database.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "openai": "^7.72.0"
+  }
+}

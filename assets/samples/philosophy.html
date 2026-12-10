@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  SOURCE / REFERENCE for assets/samples/philosophy.png (Agent 4, v3).
+  FICTIONAL portal: "Ashgrove College of Arts & Humanities", "Sam Placeholder", AC-0000-000 are invented.
+  Letter grades + ECTS credits only (no class hours, no absences) on purpose, so the app's
+  "hours estimated" path gets exercised. Drawn with Pillow by tools/draw-sample-grades.py.
+  If you change numbers, also change data/samples/philosophy-read.json + -wrap.json and run tools/check-samples.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Transcript — Ashgrove College Online (fictional sample)</title>
+<style>
+  body { margin: 0; width: 1080px; min-height: 720px; display: flex; background: #f7f2e8; color: #2b2320;
+         font-family: Verdana, sans-serif; }
+  aside { width: 230px; background: #6b1d2a; color: #e8cfc8; text-align: center; padding-top: 36px; position: relative; }
+  .seal { width: 68px; height: 68px; margin: 0 auto; border-radius: 50%; background: #f7f2e8; display: grid; place-items: center;
+          box-shadow: inset 0 0 0 5px #f7f2e8, inset 0 0 0 7px #c9a45c; font: bold 22px Georgia, serif; color: #6b1d2a; }
+  .college { font: bold 17px Georgia, serif; color: #fbf6ee; margin-top: 12px; }
+  .college i { display: block; font: italic 13px Georgia, serif; color: #e8cfc8; font-weight: normal; }
+  nav { margin-top: 22px; border-top: 1px solid #8e3a47; padding-top: 14px; text-align: left; }
+  nav a { display: block; padding: 11px 32px; color: #e8cfc8; text-decoration: none; font-size: 13px; }
+  nav a.active { background: #8a2d3c; color: #fbf6ee; font-weight: bold; border-left: 5px solid #c9a45c; padding-left: 27px; }
+  .ver { position: absolute; bottom: 28px; width: 100%; font-size: 10px; color: #c79aa1; }
+  main { flex: 1; }
+  header { height: 70px; background: #fffdf8; border-bottom: 1px solid #e2d8c6; display: flex; align-items: center; padding: 0 40px; }
+  header .crumb { font: 15px Georgia, serif; color: #7a6e66; }
+  header .user { margin-left: auto; font-size: 12px; }
+  header .avatar { width: 30px; height: 30px; border-radius: 50%; background: #ead9c6; color: #6b1d2a; font-size: 10px;
+                   font-weight: bold; display: grid; place-items: center; margin-left: 12px; }
+  .content { padding: 26px 40px; }
+  h1 { font: bold 26px Georgia, serif; color: #6b1d2a; margin: 0 0 8px; }
+  .sub { font-size: 13px; color: #7a6e66; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; background: #fffdf8; border: 1px solid #e2d8c6; }
+  th { background: #efe5d3; font: bold 14px Georgia, serif; color: #6b1d2a; padding: 12px 20px; text-align: left; border-bottom: 2px solid #c9a45c; }
+  td { padding: 13px 20px; font-size: 12px; color: #7a6e66; }
+  tr:nth-child(odd) td { background: #faf5ec; }
+  td.title { font: 16px Georgia, serif; color: #2b2320; }
+  td.grade { font: bold 19px Georgia, serif; color: #6b1d2a; text-align: center; }
+  .c { text-align: center; color: #2b2320; font-size: 13px; }
+  .status { display: inline-block; background: #e4efe0; color: #3d6b35; font-size: 11px; padding: 4px 16px; border-radius: 4px; }
+  .totals { display: flex; gap: 60px; font-weight: bold; font-size: 13px; margin: 26px 0 16px; padding-bottom: 16px; border-bottom: 1px solid #e2d8c6; }
+  .key { font-size: 11px; color: #7a6e66; }
+  .foot { font: italic 12px Georgia, serif; color: #a39689; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <aside>
+    <div class="seal">AC</div>
+    <div class="college">Ashgrove College<i>of Arts &amp; Humanities</i></div>
+    <nav>
+      <a href="#">My Overview</a><a href="#">Course Enrolment</a><a class="active" href="#">Transcript</a>
+      <a href="#">Timetable</a><a href="#">Library Account</a><a href="#">Student Mail</a>
+    </nav>
+    <div class="ver">Ashgrove Online · v4.2</div>
+  </aside>
+  <main>
+    <header>
+      <span class="crumb">Transcript of Results</span>
+      <span class="user">Sam Placeholder · Student no. AC-0000-000</span><span class="avatar">SP</span>
+    </header>
+    <div class="content">
+      <h1>Autumn 2026 — Final Results</h1>
+      <div class="sub">BA (Hons) Philosophy · Year 2 · Letter grades · Credits in ECTS</div>
+      <table>
+        <tr><th>Module</th><th>Title</th><th class="c">ECTS</th><th class="c">Grade</th><th style="text-align:right">Status</th></tr>
+        <tr><td>PHIL 201</td><td class="title">Ethics</td><td class="c">6</td><td class="grade">A</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+        <tr><td>PHIL 210</td><td class="title">Logic</td><td class="c">6</td><td class="grade">C</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+        <tr><td>PHIL 220</td><td class="title">Ancient Philosophy</td><td class="c">5</td><td class="grade">A-</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+        <tr><td>PHIL 235</td><td class="title">Philosophy of Mind</td><td class="c">5</td><td class="grade">B+</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+        <tr><td>HUM 105</td><td class="title">Academic Writing</td><td class="c">4</td><td class="grade">B+</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+        <tr><td>HIST 240</td><td class="title">Modern History</td><td class="c">4</td><td class="grade">B-</td><td style="text-align:right"><span class="status">Passed</span></td></tr>
+      </table>
+      <div class="totals"><span>ECTS earned: 30 / 30</span><span>Term GPA: 3.17</span><span>Standing: Good</span></div>
+      <div class="key">Grade key: A 4.0 · A- 3.7 · B+ 3.3 · B 3.0 · B- 2.7 · C+ 2.3 · C 2.0 · D 1.0 · F 0</div>
+      <div class="foot">Fictional sample for Semester Wrapped. Not a real institution or student.</div>
+    </div>
+  </main>
+</body>
+</html>

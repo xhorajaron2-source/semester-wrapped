@@ -1,0 +1,18 @@
+{
+  "courses": [
+    { "name": "Ethics", "grade": 95, "hours": null, "field": "Philosophy" },
+    { "name": "Logic", "grade": 75, "hours": null, "field": "Philosophy" },
+    { "name": "Ancient Philosophy", "grade": 91, "hours": null, "field": "Philosophy" },
+    { "name": "Philosophy of Mind", "grade": 88, "hours": null, "field": "Philosophy" },
+    { "name": "Academic Writing", "grade": 88, "hours": null, "field": "Literature & Languages" },
+    { "name": "Modern History", "grade": 81, "hours": null, "field": "History" }
+  ],
+  "absences": null,
+  "term": "Autumn 2026",
+  "gradeScale": "letter",
+  "confidence": "high",
+  "warnings": [
+    "We saw credits but no class hours. Add hours if you know them.",
+    "Your grades were converted to a 0–100 scale (original: letter grades)."
+  ]
+}

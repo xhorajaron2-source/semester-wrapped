@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  SOURCE / REFERENCE for assets/samples/nursing.png (Agent 4, v3).
+  FICTIONAL portal: "Lakeshore Institute of Health Sciences", "Jordan Sample", LIHS-000000 are invented.
+  1–10 grade scale, hours and absences per course. Drawn with Pillow by tools/draw-sample-grades.py.
+  If you change numbers, also change data/samples/nursing-read.json + -wrap.json and run tools/check-samples.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results — myLakeshore (fictional sample)</title>
+<style>
+  body { margin: 0; width: 1080px; background: #f2f7f7; color: #1b2b2d; font-family: Calibri, "Segoe UI", sans-serif; }
+  .hero { height: 150px; background: linear-gradient(#0b5e60, #149696); color: #fff; padding: 22px 40px 0; box-sizing: border-box; }
+  .row { display: flex; align-items: center; }
+  .logo { width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0f8b8d; font: bold 34px Arial; display: grid; place-items: center; margin-right: 22px; }
+  .name { font-size: 22px; font-weight: bold; }
+  .name small { display: block; font-size: 14px; font-weight: normal; color: #cdeeee; }
+  .user { margin-left: auto; background: #2a9a9b; border-radius: 22px; padding: 7px 24px 7px 8px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .user b { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0b5e60; font-size: 13px; display: grid; place-items: center; }
+  .tabs { display: flex; gap: 16px; margin-top: 20px; font-size: 16px; }
+  .tabs a { color: #e3f6f6; text-decoration: none; padding: 7px 14px; border-radius: 17px; }
+  .tabs a.active { background: #fff; color: #0b5e60; font-weight: bold; }
+  .content { padding: 14px 40px; }
+  h1 { font-size: 26px; margin: 0; }
+  .sub { color: #5f7476; font-size: 16px; margin: 4px 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border: 1px solid #d6e4e4; border-left: 6px solid #0f8b8d; border-radius: 14px; padding: 16px 20px; height: 150px; box-sizing: border-box; position: relative; }
+  .card h2 { font-size: 19px; margin: 0; }
+  .card p { color: #5f7476; font-size: 15px; margin: 6px 0 14px; }
+  .grade { font: 44px Bahnschrift, sans-serif; color: #0b5e60; }
+  .grade small { font: 16px Calibri, sans-serif; color: #5f7476; }
+  .pass { position: absolute; right: 20px; bottom: 28px; background: #e0f4ef; color: #1d7a5c; font-weight: bold; font-size: 14px; padding: 4px 22px; border-radius: 13px; }
+  .bar { display: flex; background: #0b5e60; border-radius: 14px; margin-top: 24px; padding: 14px 0; }
+  .bar div { flex: 1; padding: 0 28px; color: #bfe6e6; font-size: 15px; border-left: 1px solid #2f8384; }
+  .bar div:first-child { border-left: 0; }
+  .bar b { display: block; color: #fff; font: 26px Bahnschrift, sans-serif; margin-top: 4px; }
+  .foot { color: #8aa0a2; font-size: 14px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="row">
+      <div class="logo">+</div>
+      <div class="name">Lakeshore Institute of Health Sciences<small>myLakeshore · student app</small></div>
+      <div class="user"><b>JS</b>Jordan Sample · LIHS-000000</div>
+    </div>
+    <div class="tabs"><a href="#">Home</a><a class="active" href="#">Results</a><a href="#">Placements</a><a href="#">Timetable</a><a href="#">Documents</a></div>
+  </div>
+  <div class="content">
+    <h1>Results · Winter Semester 2026/27</h1>
+    <div class="sub">Bachelor of Nursing · Semester 3 · Grades on a 1–10 scale (pass from 5.5)</div>
+    <div class="grid">
+      <div class="card"><h2>Anatomy &amp; Physiology</h2><p>64 hours · absent 1 h</p><span class="grade">9.2 <small>/ 10</small></span><span class="pass">Passed</span></div>
+      <div class="card"><h2>Pharmacology</h2><p>48 hours · absent 0 h</p><span class="grade">8.8 <small>/ 10</small></span><span class="pass">Passed</span></div>
+      <div class="card"><h2>Clinical Practice</h2><p>120 hours · absent 2 h</p><span class="grade">9.4 <small>/ 10</small></span><span class="pass">Passed</span></div>
+      <div class="card"><h2>Microbiology</h2><p>48 hours · absent 0 h</p><span class="grade">9.0 <small>/ 10</small></span><span class="pass">Passed</span></div>
+      <div class="card"><h2>Health Psychology</h2><p>32 hours · absent 1 h</p><span class="grade">9.3 <small>/ 10</small></span><span class="pass">Passed</span></div>
+      <div class="card"><h2>Medical English</h2><p>30 hours · absent 0 h</p><span class="grade">8.9 <small>/ 10</small></span><span class="pass">Passed</span></div>
+    </div>
+    <div class="bar">
+      <div>Semester average<b>9.10</b></div><div>Total hours<b>342</b></div><div>Absences<b>4 h</b></div><div>ECTS<b>30 / 30</b></div>
+    </div>
+    <div class="foot">Fictional sample for Semester Wrapped. Not a real institution or student.</div>
+  </div>
+</body>
+</html>

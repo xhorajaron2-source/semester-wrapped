@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  SOURCE / REFERENCE for assets/samples/software.png (Agent 4, v3).
+  FICTIONAL portal: "Northbridge University", "Alex Example", ID NB-00-000000 are invented.
+  The PNG is drawn with Pillow by tools/draw-sample-grades.py to match this layout.
+  If you change numbers, also change data/samples/software-read.json + -wrap.json and run tools/check-samples.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grades — Northbridge University Student Portal (fictional sample)</title>
+<style>
+  body { margin: 0; background: #eef1f5; font-family: "Segoe UI", Arial, sans-serif; color: #1f2933; width: 1080px; }
+  .topbar { background: #1d3557; color: #fff; display: flex; align-items: center; padding: 0 32px; height: 64px; }
+  .logo { width: 36px; height: 36px; border-radius: 6px; background: #f1c453; color: #1d3557; font-weight: 700;
+          display: grid; place-items: center; margin-right: 14px; }
+  .brand { font-size: 20px; font-weight: 600; }
+  .brand small { display: block; font-size: 12px; font-weight: 400; opacity: .75; }
+  .user { margin-left: auto; font-size: 14px; opacity: .9; }
+  .nav { background: #fff; border-bottom: 1px solid #d9dee5; padding: 0 32px; display: flex; gap: 28px; font-size: 14px; }
+  .nav a { padding: 14px 0; color: #52606d; text-decoration: none; }
+  .nav a.active { color: #1d3557; font-weight: 600; border-bottom: 3px solid #1d3557; }
+  .wrap { padding: 20px 32px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: #616e7c; font-size: 14px; margin-bottom: 20px; }
+  .card { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { background: #f5f7fa; text-align: left; font-size: 11px; text-transform: uppercase; color: #616e7c;
+       padding: 12px 16px; border-bottom: 1px solid #d9dee5; font-weight: 600; }
+  td { padding: 14px 16px; border-bottom: 1px solid #edf0f3; }
+  td.code { color: #616e7c; }
+  .num { text-align: right; }
+  b.pct { font-weight: 600; }
+  .pill { display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; border-radius: 12px;
+          background: #e3ecf7; color: #1d3557; font-weight: 600; font-size: 13px; }
+  .summary { display: flex; gap: 16px; margin-top: 20px; }
+  .box { flex: 1; background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 14px 18px; }
+  .box b { display: block; font-size: 22px; color: #1d3557; font-weight: 600; }
+  .box span { font-size: 12px; color: #616e7c; text-transform: uppercase; }
+  .foot { font-size: 12px; color: #9aa5b1; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">N</div>
+    <div class="brand">Northbridge University<small>Student Portal</small></div>
+    <div class="user">Alex Example · ID NB-00-000000</div>
+  </div>
+  <div class="nav">
+    <a href="#">Dashboard</a><a href="#">Registration</a><a class="active" href="#">Grades</a>
+    <a href="#">Attendance</a><a href="#">Finances</a><a href="#">Messages</a>
+  </div>
+  <div class="wrap">
+    <h1>Final Grades — Fall 2026</h1>
+    <div class="sub">B.Sc. Software Engineering · Year 1 · Grades shown in percent (letter in brackets)</div>
+    <div class="card">
+      <table>
+        <tr><th>Code</th><th>Course</th><th class="num">Credits</th><th class="num">Contact hrs</th><th class="num">Absences (hrs)</th><th class="num">Grade %</th><th class="num">Letter</th></tr>
+        <tr><td class="code">SE 101</td><td>Programming Fundamentals</td><td class="num">4</td><td class="num">60</td><td class="num">2</td><td class="num"><b class="pct">94</b></td><td class="num"><span class="pill">A</span></td></tr>
+        <tr><td class="code">MATH 151</td><td>Calculus I</td><td class="num">4</td><td class="num">56</td><td class="num">3</td><td class="num"><b class="pct">88</b></td><td class="num"><span class="pill">B+</span></td></tr>
+        <tr><td class="code">MATH 170</td><td>Discrete Mathematics</td><td class="num">3</td><td class="num">42</td><td class="num">0</td><td class="num"><b class="pct">91</b></td><td class="num"><span class="pill">A-</span></td></tr>
+        <tr><td class="code">SE 110</td><td>Introduction to Software Engineering</td><td class="num">3</td><td class="num">42</td><td class="num">0</td><td class="num"><b class="pct">96</b></td><td class="num"><span class="pill">A</span></td></tr>
+        <tr><td class="code">CS 120</td><td>Computer Organization</td><td class="num">3</td><td class="num">45</td><td class="num">1</td><td class="num"><b class="pct">85</b></td><td class="num"><span class="pill">B</span></td></tr>
+        <tr><td class="code">ENG 105</td><td>Academic Writing</td><td class="num">2</td><td class="num">28</td><td class="num">1</td><td class="num"><b class="pct">82</b></td><td class="num"><span class="pill">B-</span></td></tr>
+      </table>
+    </div>
+    <div class="summary">
+      <div class="box"><span>Credits earned</span><b>19</b></div>
+      <div class="box"><span>Term GPA</span><b>3.51</b></div>
+      <div class="box"><span>Total absences</span><b>7 hrs</b></div>
+      <div class="box"><span>Academic standing</span><b>Good</b></div>
+    </div>
+    <div class="foot">Fictional sample for Semester Wrapped. Not a real institution or student.</div>
+  </div>
+</body>
+</html>

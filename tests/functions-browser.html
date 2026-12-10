@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Functions smoke test v3 (browser, mock AI)</title>
+<!-- Runs the real Netlify Functions in the browser with MOCK_AI=1, so we can
+     check them without Node. "node:crypto" is swapped for a small browser shim.
+     The database falls back to memory (no @netlify/database in a browser). -->
+<script type="importmap">{ "imports": { "node:crypto": "./shims/node-crypto.mjs" } }</script>
+<style>body{font:14px/1.5 system-ui;margin:2rem}pre{background:#f4f4f4;padding:1rem;white-space:pre-wrap}.ok{color:green}.bad{color:#c00}</style>
+</head>
+<body>
+<h1>Functions smoke test (v3)</h1>
+<p id="summary">Running…</p>
+<pre id="out"></pre>
+<script type="module">
+globalThis.process = { env: { MOCK_AI: "1" } };
+// Netlify's Node has Buffer; the browser doesn't. Minimal stand-in for Buffer.from(base64).
+globalThis.Buffer ??= { from: (s, enc) => {
+  const bytes = enc === "base64"
+    ? Uint8Array.from(atob(s.replace(/[^A-Za-z0-9+/=]/g, "").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0))
+    : new TextEncoder().encode(String(s));
+  bytes.toString = (_enc, start = 0, end = bytes.length) => String.fromCharCode(...bytes.slice(start, end)); // Node's buf.toString("latin1", start, end)
+  return bytes;
+} };
+const out = document.getElementById("out");
+const results = [];
+const check = (name, cond, detail = "") => { results.push({ name, ok: !!cond }); out.textContent += `${cond ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}\n`; };
+const ctx = (extra = {}) => ({ ip: "10.0." + Math.floor(Math.random() * 250) + "." + Math.floor(Math.random() * 250), ...extra });
+const post = (fn, url, body) => fn.default(new Request("http://localhost" + url, { method: "POST", headers: { "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) }), ctx());
+const getById = (fn, id, withParams = true) => fn.default(new Request("http://localhost/api/wrap/" + encodeURIComponent(id)), ctx(withParams ? { params: { id } } : {}));
+// v3: nothing may compare the student with other people.
+const BANNED = /percentile|top \d+ ?%|other students|everyone else|classmates|\brank|\bfail/i;
+
+try {
+  const core = await import("../shared/wrap-core.mjs");
+  const wrap = await import("../netlify/functions/wrap.mjs");
+  const read = await import("../netlify/functions/read-grades.mjs");
+  const getWrap = await import("../netlify/functions/get-wrap.mjs");
+  const software = await (await fetch("../data/samples/software-read.json")).json();
+  const philosophy = await (await fetch("../data/samples/philosophy-read.json")).json();
+
+  // ---------- wrap-core basics ----------
+  check("core: 19 fields with emoji", core.FIELDS.length === 19 && core.FIELDS.every((f) => f.name && f.emoji));
+  check("core: old names map (Programming, Medicine, Economics, Languages, Arts)",
+    core.normalizeField("Programming") === "Computer Science" && core.normalizeField("medicine") === "Medicine & Health" &&
+    core.normalizeField("Economics") === "Business & Economics" && core.normalizeField("Languages") === "Literature & Languages" &&
+    core.normalizeField("Arts") === "Arts & Design");
+  check("core: guesses field from course name", core.normalizeField("Intro to Ethics") === "Philosophy" &&
+    core.normalizeField("Clinical Nursing Skills") === "Medicine & Health" && core.normalizeField("Life Drawing") === "Arts & Design" &&
+    core.normalizeField("Signal Processing") !== "Music" && core.normalizeField("zzz") === "Other");
+  check("core: fieldEmoji", core.fieldEmoji("Philosophy") === "🏛️" && core.fieldEmoji("nonsense") === "✨");
+  let threw = null;
+  try { core.validateRequest({ courses: [{ name: "A", grade: 101 }] }); } catch (e) { threw = e; }
+  check("core: validateRequest throws bad_request", threw && threw.code === "bad_request", threw && threw.message);
+  check("core: unknown studyStyle -> null", core.validateRequest({ courses: [{ name: "A", grade: 80 }], studyStyle: "sometimes" }).studyStyle === null);
+  const est = core.computeStats(core.validateRequest({ courses: [{ name: "A", grade: 80 }, { name: "B", grade: 90, hours: 40 }], absences: 4 }));
+  check("core: hours estimate 32 + attendance formula", est.hours === 72 && est.hoursEstimated && est.attendance === 94.4, JSON.stringify(est));
+  const phReq = { courses: philosophy.courses, absences: null, term: philosophy.term };
+  const bw = core.buildWrap(phReq, { variant: "x1" });
+  check("core: same variant -> same Wrapped", JSON.stringify(bw) === JSON.stringify(core.buildWrap(phReq, { variant: "x1" })));
+  // v3.4: making it again gives new awards / roast. 30 runs of the same grades:
+  const runs = Array.from({ length: 30 }, () => core.buildWrap(phReq));
+  const roastKinds = new Set(runs.map((w) => w.roast)).size;
+  const awardKinds = new Set(runs.flatMap((w) => w.awards.map((a) => a.title))).size;
+  check("core: 30 runs give many different roasts (>= 8)", roastKinds >= 8, String(roastKinds));
+  check("core: 30 runs give many different award titles (>= 12)", awardKinds >= 12, String(awardKinds));
+  check("core: award 1 is always the best course", runs.every((w) => w.awards[0].course === w.stats.top.name));
+  check("core: always 3 awards with different titles", runs.every((w) => w.awards.length === 3 && new Set(w.awards.map((a) => a.title)).size === 3));
+  const one = Array.from({ length: 20 }, () => core.buildWrap({ courses: [{ name: "Ethics", grade: 91 }] }));
+  check("core: a 1-course semester still gets 3 different awards", one.every((w) => w.awards.length === 3 && new Set(w.awards.map((a) => a.title)).size === 3));
+  check("core: no unkind words in 30 runs", runs.every((w) => !BANNED.test(JSON.stringify(w))));
+
+  // ---------- wrap: software sample (AI fixture used where names match) ----------
+  const req1 = { courses: software.courses, absences: software.absences, term: software.term };
+  const r1 = await post(wrap, "/api/wrap", req1);
+  const j1 = await r1.json();
+  check("wrap returns 200", r1.status === 200, String(r1.status));
+  const v1 = core.validateRequest(req1); const s1 = core.computeStats(v1); const self1 = core.computeSelf(v1, s1); const p1 = core.pickPersona(v1, s1, self1);
+  check("wrap persona = code's pick (one word, title, emoji, no badge)", j1.persona?.key === p1.key && j1.persona.title === "The " + j1.persona.word && j1.persona.emoji && j1.persona.badge === null && j1.persona.line, JSON.stringify(j1.persona));
+  check("wrap stats average", Math.abs(j1.stats?.average - 89.3) < 0.05, String(j1.stats?.average));
+  check("wrap has self (You vs You)", j1.self && j1.self.gap === 14 && typeof j1.self.aboveAverage === "number" && Array.isArray(j1.self.fieldCounts), JSON.stringify(j1.self));
+  check("wrap one blurb + emoji per course", j1.courses?.length === 6 && j1.courses.every((c) => c.blurb && c.emoji));
+  check("wrap uses AI blurb when names match", /thing2/.test(j1.courses[0].blurb), j1.courses[0].blurb);
+  check("wrap 3 awards with emoji + real course", j1.awards?.length === 3 && j1.awards.every((a) => a.emoji && software.courses.some((c) => c.name === a.course)));
+  check("wrap has roast/prediction/mood/funFacts", j1.roast && j1.prediction && /^#[0-9A-F]{6}$/i.test(j1.mood?.color) && j1.mood.song && j1.funFacts.length >= 1 && j1.funFacts.length <= 3);
+  check("wrap has NO compare", !("compare" in j1));
+  check("wrap text has no comparisons/unkind words", !BANNED.test(JSON.stringify(j1)), (JSON.stringify(j1).match(BANNED) || [""])[0]);
+  check("wrap id looks like a share id", /^[A-Za-z0-9_-]{6,32}$/.test(j1.id), j1.id);
+
+  // v3.4 no cache: the same request again is a NEW Wrapped (new id); study style changes the persona
+  const j1b = await (await post(wrap, "/api/wrap", req1)).json();
+  check("making it again gives a new Wrapped (new id)", j1b.id !== j1.id && j1b.persona.key === j1.persona.key, `${j1.id} vs ${j1b.id}`);
+  const j1c = await (await post(wrap, "/api/wrap", { ...req1, studyStyle: "night" })).json();
+  check("studyStyle changes the persona", j1c.id !== j1.id && j1c.persona.key === "nightowl" && j1c.persona.badge?.key === p1.key, JSON.stringify(j1c.persona));
+
+  // ---------- philosophy (letter grades) + last-minute -> Procrastinator + badge ----------
+  const r2 = await post(wrap, "/api/wrap", { courses: philosophy.courses, absences: philosophy.absences, term: philosophy.term, studyStyle: "last-minute" });
+  const j2 = await r2.json();
+  check("philosophy wrap 200", r2.status === 200, String(r2.status));
+  check("last-minute -> The Procrastinator ⏰", j2.persona?.key === "procrastinator" && j2.persona.title === "The Procrastinator" && j2.persona.emoji === "⏰", JSON.stringify(j2.persona));
+  check("grade persona becomes badge (Comeback Kid)", j2.persona?.badge?.key === "comeback" && j2.persona.badge.word === "Comeback Kid" && j2.persona.badge.emoji === "🔥", JSON.stringify(j2.persona?.badge));
+  check("philosophy: Ethics gets 🏛️, topField Philosophy", j2.courses?.find((c) => c.name === "Ethics")?.emoji === "🏛️" && j2.self?.topField === "Philosophy");
+  check("philosophy: no software text leaks in", !/thing2|CPU|semicolon|README|lemma/i.test(JSON.stringify(j2)));
+  check("philosophy: hours estimated, attendance null", j2.stats?.hoursEstimated === true && j2.stats.attendance === null && j2.stats.hours === 192);
+  check("philosophy: studyStyle echoed", j2.studyStyle === "last-minute");
+
+  // ---------- Fighter (average < 70) ----------
+  const r3 = await post(wrap, "/api/wrap", { courses: [
+    { name: "Anatomy", grade: 55, hours: 40, field: null }, { name: "Pharmacology", grade: 66, hours: 40, field: null },
+    { name: "Clinical Skills", grade: 68, hours: 60, field: null }, { name: "Nursing Ethics", grade: 69, hours: 30, field: null } ], absences: 20 });
+  const j3 = await r3.json();
+  check("average < 70 -> Fighter 🥊", j3.persona?.key === "fighter" && j3.persona.emoji === "🥊", `${j3.stats?.average} ${JSON.stringify(j3.persona)}`);
+  check("Fighter texts stay kind", !BANNED.test(JSON.stringify(j3)) && j3.courses.every((c) => c.field === "Medicine & Health"));
+
+  // ---------- Explorer (4+ fields) ----------
+  const r4 = await post(wrap, "/api/wrap", { courses: [
+    { name: "Ethics", grade: 78 }, { name: "Modern History", grade: 84 }, { name: "Constitutional Law", grade: 80 },
+    { name: "Music Theory", grade: 72 }, { name: "Studio Art", grade: 86 }, { name: "Intro to Marketing", grade: 80 } ] });
+  const j4 = await r4.json();
+  check("4+ fields -> Explorer 🧭", j4.persona?.key === "explorer" && j4.self?.fieldsCount >= 4, `${j4.self?.fieldsCount} ${JSON.stringify(j4.persona)}`);
+
+  // ---------- validation ----------
+  const r5 = await post(wrap, "/api/wrap", "{not json");
+  check("wrap rejects bad JSON with 400", r5.status === 400, String(r5.status));
+  const r5b = await post(wrap, "/api/wrap", { courses: [] });
+  check("wrap rejects zero courses with 400", r5b.status === 400, String(r5b.status));
+  const r5c = await post(wrap, "/api/wrap", { courses: [{ name: "X", grade: 150, hours: 10 }] });
+  const j5c = await r5c.json();
+  check("wrap rejects grade 150 with a message", r5c.status === 400 && /grade/.test(j5c.message), j5c.message);
+
+  // ---------- get-wrap ----------
+  const g1 = await getById(getWrap, j1.id);
+  const gj1 = await g1.json();
+  check("get-wrap returns what wrap saved", g1.status === 200 && JSON.stringify(gj1) === JSON.stringify(j1), String(g1.status));
+  check("get-wrap cache-control public 5 min", /public/.test(g1.headers.get("cache-control")) && /max-age=300/.test(g1.headers.get("cache-control")));
+  const g1b = await getById(getWrap, j2.id, false);
+  check("get-wrap works without context.params (URL fallback)", g1b.status === 200 && (await g1b.json()).persona?.key === "procrastinator");
+  const g2 = await getById(getWrap, "unknownid123");
+  const gj2 = await g2.json();
+  check("get-wrap 404 JSON for unknown id", g2.status === 404 && gj2.error === "not_found", JSON.stringify(gj2));
+  const g3 = await getById(getWrap, "../etc");
+  check("get-wrap 400 for bad id", g3.status === 400, String(g3.status));
+  check("get-wrap path is /api/wrap/:id", getWrap.config?.path === "/api/wrap/:id" && wrap.config?.path === "/api/wrap");
+
+  // ---------- stats endpoint is gone ----------
+  const st = await fetch("../netlify/functions/stats.mjs", { cache: "no-store" });
+  check("stats endpoint gone (stats.mjs deleted)", st.status === 404, String(st.status));
+
+  // ---------- read-grades (mock AI) ----------
+  const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  const g = canvas.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#000"; g.fillText("A 95", 8, 30);
+  const r6 = await post(read, "/api/read-grades", { image: canvas.toDataURL("image/png") });
+  const j6 = await r6.json();
+  check("read-grades returns 200 in mock mode", r6.status === 200, `${r6.status} ${JSON.stringify(j6).slice(0, 200)}`);
+  const names = core.FIELDS.map((f) => f.name);
+  check("read-grades fields are v3 names", j6.courses?.length > 0 && j6.courses.every((c) => names.includes(c.field)), JSON.stringify(j6.courses?.map((c) => c.field)));
+  const r7 = await post(read, "/api/read-grades", { image: "data:text/html;base64,PGgxPg==" });
+  check("read-grades rejects non-image", r7.status === 400 || r7.status === 422, String(r7.status));
+  const r8 = await post(read, "/api/read-grades", { sample: true });
+  check("read-grades refuses sample flag", r8.status === 400, String(r8.status));
+
+  // ---------- v3.3: every endpoint answers wrong methods, huge bodies and floods politely ----------
+  const call = (fn, url, init, extra) => fn.default(new Request("http://localhost" + url, init), ctx(extra));
+  const m1 = await call(wrap, "/api/wrap", { method: "GET" });
+  check("wrap: GET -> 405 JSON", m1.status === 405 && (await m1.json()).error, String(m1.status));
+  const m2 = await call(read, "/api/read-grades", { method: "GET" });
+  check("read-grades: GET -> 405", m2.status === 405, String(m2.status));
+  const m3 = await call(getWrap, "/api/wrap/" + j1.id, { method: "POST", body: "{}" }, { params: { id: j1.id } });
+  check("get-wrap: POST -> 405", m3.status === 405, String(m3.status));
+  const huge = JSON.stringify({ courses: Array.from({ length: 15 }, (_, i) => ({ name: "C" + i, grade: 80 })), term: "x".repeat(30_000) });
+  const m4 = await post(wrap, "/api/wrap", huge);
+  check("wrap: 30 KB body -> 413 too_large", m4.status === 413 && (await m4.json()).error === "too_large", String(m4.status));
+  const many = Array.from({ length: 16 }, (_, i) => ({ name: "Course " + i, grade: 70 }));
+  const m5 = await post(wrap, "/api/wrap", { courses: many });
+  check("wrap: 16 courses -> 400 (max 15)", m5.status === 400, String(m5.status));
+  const m6 = await post(wrap, "/api/wrap", { courses: [{ name: "<img src=x onerror=alert(1)>Ethics", grade: 90 }] });
+  const j6b = await m6.json();
+  check("wrap: HTML in a course name is kept as plain text (never run)", m6.status === 200 && typeof j6b.courses?.[0]?.name === "string", String(m6.status));
+  check("wrap: one-course semester still works", m6.status === 200 && j6b.persona?.word && j6b.awards?.length === 3, JSON.stringify(j6b.persona));
+  // flood: same IP, 8 quick wraps -> the 7th and 8th are refused (6 per minute)
+  const sameIp = { ip: "10.9.9.9" };
+  const codes = [];
+  for (let i = 0; i < 8; i++) {
+    const r = await wrap.default(new Request("http://localhost/api/wrap", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ courses: [{ name: "Flood " + i, grade: 80 }] }) }), sameIp);
+    codes.push(r.status);
+  }
+  check("wrap: more than 6 per minute from one IP -> 429", codes.slice(0, 6).every((c) => c === 200) && codes.slice(6).every((c) => c === 429), codes.join(","));
+} catch (e) {
+  check("no crash", false, e.name + ": " + e.message + "\n" + e.stack);
+}
+const failed = results.filter((r) => !r.ok).length;
+document.getElementById("summary").innerHTML = failed ? `<b class="bad">${failed} failed</b> of ${results.length}` : `<b class="ok">All ${results.length} passed</b>`;
+</script>
+</body>
+</html>

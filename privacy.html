@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Semester Wrapped</title>
+  <meta name="description" content="How Semester Wrapped handles your grade screenshot: read by AI, never stored. We keep only your finished recap, with no name or ID, so your share link works.">
+  <meta name="theme-color" content="#0F1112">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Privacy · Semester Wrapped">
+  <meta property="og:image" content="assets/og-image.png">
+  <!-- Shared v2 "Aurora" tokens: Outfit font, colours, .holo / .grain / pill buttons. -->
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    /* Page-only layout. Colours and fonts come from css/theme.css (lime palette = default). */
+    body { min-height: 100vh; font-size: 18px; line-height: 1.6; color: var(--ink-2); overflow-x: hidden; }
+
+    /* A still aurora blob at the top of the page, like the app's slides (no animation needed here). */
+    .aurora {
+      position: absolute; left: 50%; top: -220px; z-index: -1; width: min(1100px, 160vw); height: 620px;
+      transform: translateX(-50%); filter: blur(70px); opacity: .55; pointer-events: none;
+      background:
+        radial-gradient(closest-side at 28% 45%, var(--blob2), transparent),
+        radial-gradient(closest-side at 50% 55%, var(--blob1), transparent),
+        radial-gradient(closest-side at 72% 40%, var(--blob3), transparent),
+        radial-gradient(closest-side at 55% 30%, var(--blob4), transparent 70%);
+      -webkit-mask-image: linear-gradient(#000 40%, transparent);
+      mask-image: linear-gradient(#000 40%, transparent);
+    }
+    .page { position: relative; isolation: isolate; }
+
+    main { max-width: 680px; margin: 0 auto; padding: 32px var(--pad) 72px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 17px; text-decoration: none; }
+    .brand img { width: 36px; height: 36px; }
+    .back { color: var(--ink-2); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
+    .back:hover { color: var(--ink); }
+
+    .label { margin: 0 0 8px; }
+    h1 { margin: 0 0 16px; color: var(--ink); font-size: clamp(56px, 16vw, 96px); font-weight: 800; line-height: .95; letter-spacing: -0.03em; }
+    .lead { margin: 0 0 32px; font-size: 21px; color: var(--ink-2); }
+    .lead b { color: var(--ink); font-weight: 600; }
+    h2 { margin: 44px 0 10px; color: var(--ink); font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+    ul { padding-left: 1.2em; }
+    li { margin-bottom: 8px; }
+    li::marker { color: var(--accent); }
+    strong, em { color: var(--ink); }
+    strong { font-weight: 600; }
+
+    /* The one-line promise on the holographic card surface (dark text on light gradient). */
+    .card { margin: 28px 0 8px; padding: 22px 24px; font-size: 19px; font-weight: 800; letter-spacing: -0.005em; }
+    .card span { position: relative; } /* above the sheen */
+
+    a { color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+
+    .cta { margin-top: 44px; }
+    a.btn-primary, a.btn-primary:hover { color: var(--accent-ink); text-decoration: none; } /* beat the a:hover rule above */
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  </style>
+</head>
+<body class="grain">
+  <div class="page">
+    <div class="aurora" aria-hidden="true"></div>
+    <main>
+      <header>
+        <a class="brand" href="/"><img src="assets/mark.svg" alt="">Semester Wrapped</a>
+        <a class="back" href="/">&larr; Back</a>
+      </header>
+
+      <p class="label t-label">Semester Wrapped</p>
+      <h1 class="glow">Privacy</h1>
+      <p class="lead"><b>Short version:</b> your screenshot is read once and thrown away. We keep only your finished recap, with no name and no ID, so your share link works.</p>
+
+      <div class="card holo"><span>No accounts. No cookies. No trackers. No ads.</span></div>
+
+      <h2>Your screenshot</h2>
+      <ul>
+        <li>Your browser shrinks the image first, then sends it to our server.</li>
+        <li>An AI model reads it through <strong>Netlify AI Gateway</strong> to find your courses, grades and hours.</li>
+        <li>The screenshot is <strong>never stored</strong>, not by us and not in our database.</li>
+        <li>The AI is told to ignore names, student IDs and anything else personal. Please crop those out anyway if you can.</li>
+        <li>You check and fix the numbers yourself before anything else happens.</li>
+      </ul>
+
+      <h2>What we keep</h2>
+      <ul>
+        <li>Your finished recap in <strong>Netlify Database</strong>: course names, grades, hours, your persona, and the short texts the AI wrote. We keep it so your share link works.</li>
+        <li>Anyone who has your share link can open that recap. It shows no name and no ID, but course names and grades are visible, so share it only where you want to.</li>
+        <li>Never the screenshot, never your name, student ID, school or IP address.</li>
+        <li>We don't compare you with other students. Your story only compares you with yourself.</li>
+      </ul>
+
+      <h2>What we don't do</h2>
+      <ul>
+        <li>No login, no email, no student ID, no school name required.</li>
+        <li>No cookies, analytics or tracking pixels.</li>
+        <li>No selling or sharing of data. Your share card and link only go where <em>you</em> send them.</li>
+      </ul>
+
+      <h2>The sample</h2>
+      <p>The "Try with a sample screenshot" button uses <strong>fictional</strong> students at made-up universities with made-up grades. It doesn't call the AI at all.</p>
+
+      <h2>Small print</h2>
+      <p>The site runs on Netlify, which handles normal server logs (like IP addresses for security and rate limiting) under <a href="https://www.netlify.com/privacy/" rel="noopener">Netlify's privacy policy</a>. We briefly use your IP address in memory to stop request floods; we don't save it.</p>
+      <p>Semester Wrapped is an independent hackathon project. It isn't connected to any school, or to any music app's yearly recap.</p>
+
+      <h2>Questions?</h2>
+      <p>Open an issue on the project's GitHub repository and we'll answer there.</p>
+
+      <div class="cta"><a class="btn-primary" href="/">Make your Wrapped</a></div>
+      <footer>Last updated December 2026.</footer>
+    </main>
+  </div>
+</body>
+</html>

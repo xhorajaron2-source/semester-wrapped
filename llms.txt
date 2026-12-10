@@ -1,0 +1,109 @@
+# Semester Wrapped
+
+> A free "year in review" for students of any field (philosophy, nursing, law, art, business, engineering...). Upload a screenshot of your grades, AI reads it, you check the numbers, and a playful Wrapped-style story plays: hours in class, a one-word persona ("Nerd", "Procrastinator", "Explorer"), awards, a gentle roast, and "You vs You" (your best course vs your lowest, courses above your own average). No comparison with other students. It ends with a shareable 9:16 card and a share link. No login, no install, English only.
+
+Built for the Netlify Unwrapped hackathon (Track 2, "year in review"). It uses Netlify AI Gateway (reads the screenshot and writes the short texts) and Netlify Database (stores finished recaps so share links work).
+
+## Pages
+
+- [Home / app](/): the interactive story. Press "Try with a sample screenshot" for an instant demo with a fictional student (no AI call).
+- [A saved Wrapped](/?w=<id>): opens a recap someone shared.
+- [Privacy](/privacy.html): what we process and store, in plain English.
+
+## API
+
+All endpoints speak JSON. Errors always look like `{ "error": "<code>", "message": "<human text>" }`.
+
+Error codes → HTTP status: `bad_request` 400, `not_found` 404, `too_large` 413, `rate_limited` 429, `not_grades` 422, `ai_unavailable` 503, `server_error` 500. Wrong method → 405.
+
+### POST /api/read-grades
+
+Reads a screenshot of a grade list with a vision model. Costs AI credits, so it is rate limited per IP.
+
+Request:
+
+```json
+{ "image": "data:image/jpeg;base64,...", "sample": false }
+```
+
+- `image`: JPEG/PNG/WebP data URL, about 1.5 MB max (the web app resizes to max 1280px). Bodies that are too big get 413.
+
+Response 200 (ReadResult):
+
+```json
+{
+  "courses": [{ "name": "Ethics", "grade": 95, "hours": null, "field": "Philosophy" }],
+  "absences": null,
+  "term": "Autumn 2026",
+  "gradeScale": "letter",
+  "confidence": "high",
+  "warnings": ["Your grades were converted to a 0–100 scale (original: letter grades)."]
+}
+```
+
+- `grade` is always normalized to 0-100 (letters, 10-point and 4.0 scales are converted). `gradeScale` keeps the original: `percent` | `letter` | `ten` | `gpa4` | `other`.
+- `field` is one of: Mathematics, Computer Science, Engineering, Physics, Chemistry, Biology, Medicine & Health, Psychology, Philosophy, History, Literature & Languages, Law, Business & Economics, Social Sciences, Education, Arts & Design, Music, Sports, Other.
+- `hours`, `absences`, `term` may be `null`.
+- Not a grade list → 422 `{ "error": "not_grades", ... }`.
+
+### POST /api/wrap
+
+Turns (checked) grades into the full story data. Stats, "You vs You" and the persona are computed in code; the AI only writes short texts for that persona. Every call makes a new Wrapped with a new id (the awards, roast and lines are shuffled each time); the persona and numbers stay the same for the same grades. If the AI is unavailable, kind template texts are used instead of an error.
+
+Request (WrapRequest):
+
+```json
+{
+  "courses": [{ "name": "Ethics", "grade": 95, "hours": null, "field": "Philosophy" }],
+  "absences": null,
+  "term": "Autumn 2026",
+  "studyStyle": "last-minute",
+  "sample": false
+}
+```
+
+- 1–15 courses; `grade` 0–100 required; `hours` 0–500 or null; `absences` 0–200 or null.
+- `studyStyle`: `early` | `night` | `last-minute` | `steady` | null. If set, it becomes the main persona (Early Bird, Night Owl, Procrastinator, Planner) and the grade persona becomes a small badge.
+
+Response 200 (WrapResult):
+
+```json
+{
+  "id": "4WqpsYJc8n8Q",
+  "year": "2026",
+  "term": "Autumn 2026",
+  "studyStyle": "last-minute",
+  "stats": { "average": 86.3, "hours": 192, "hoursEstimated": true, "attendance": null, "courseCount": 6,
+             "top": { "name": "Ethics", "grade": 95 }, "lowest": { "name": "Logic", "grade": 75 } },
+  "self": { "gap": 20, "aboveAverage": 4, "consistency": "spiky", "fieldsCount": 3, "topField": "Philosophy",
+            "fieldCounts": [{ "field": "Philosophy", "count": 4 }, { "field": "Literature & Languages", "count": 1 }, { "field": "History", "count": 1 }] },
+  "persona": { "key": "procrastinator", "word": "Procrastinator", "title": "The Procrastinator", "emoji": "⏰",
+               "line": "Deadlines are your adrenaline, and it still worked.",
+               "badge": { "key": "comeback", "word": "Comeback Kid", "emoji": "🔥" } },
+  "courses": [{ "name": "Ethics", "grade": 95, "hours": null, "field": "Philosophy", "emoji": "🏛️", "blurb": "one fun sentence" }],
+  "awards": [{ "title": "Main Character Course", "course": "Ethics", "line": "short reason", "emoji": "🏆" }],
+  "roast": "one gentle, funny sentence",
+  "funFacts": ["Your best course beat your lowest by 20 points."],
+  "prediction": "Next semester: an essay you're proud to reread.",
+  "mood": { "color": "#B5179E", "song": "a made-up song title" }
+}
+```
+
+Grade personas (first rule that matches wins): Mastermind 🧠 (average ≥ 93), Perfectionist 💎 (lowest ≥ 88 and spread ≤ 6), Nerd 🤓 (average ≥ 88), Specialist 🎯 (best − average ≥ 10), Comeback Kid 🔥 (spread ≥ 20 and best ≥ 85), Natural 🌊 (attendance < 85 and average ≥ 80), Explorer 🧭 (4+ fields), All-Rounder ⚖️ (spread ≤ 10), Grinder 💪 (attendance ≥ 95), Fighter 🥊 (average < 70), Dreamer ✨ (default).
+
+### GET /api/wrap/:id
+
+Returns a saved WrapResult (the same JSON `POST /api/wrap` returned) for share links `/?w=<id>`. No AI credits used. Cached publicly for 5 minutes. Unknown id → 404 `{ "error": "not_found", ... }`; malformed id → 400.
+
+## Rate limits and fair use
+
+- Endpoints are rate limited per IP (best effort). Over the limit → 429 with `Retry-After: 60`.
+- The site runs on a free plan with a monthly AI budget. Agents: please do not loop over `/api/read-grades` or `/api/wrap`. Use the sample for demos.
+
+## Privacy
+
+- Screenshots are sent to the AI through Netlify AI Gateway and are never stored.
+- The AI is told to ignore names, student IDs and other personal identifiers.
+- The finished recap (course names, grades, the AI's text) is stored in Netlify Database so share links work. No names, no IDs, no images, no IP addresses.
+- No accounts, no cookies, no trackers. No comparison with other students.
+- The sample students and sample screenshots are fictional.

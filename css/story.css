@@ -1,0 +1,564 @@
+/* =====================================================================
+   SEMESTER WRAPPED - story.css  (v3, Agent 3; look from v2 "Aurora")
+   The phone frame, the side controls and every story slide.
+   Colours, fonts, glow, glass and pill buttons come from css/theme.css
+   (loaded first). Each slide carries data-palette="lime" etc., so inside
+   it --accent / --bg / --blob1..4 are that slide's colours.
+   Slides are transparent: the aurora (canvas#bg, js/background.js) and the
+   phone's --bg show through. Story selectors start with .story so the flow
+   screens' generic rules (.screen h2 ...) can't restyle the slides.
+
+    1. Page basics & phone     6. Top courses + cover tiles   11. Roast + song, prediction
+    2. Side controls           7. Course card deck            12. Receipt
+    3. Guide (wide screens)    8. Personality trading card    13. Motion
+    4. Slides & shared type    9. You vs You                  14. Reduced motion
+    5. Cover, hours, quiz     10. Awards
+   ===================================================================== */
+
+/* ---------- 1. Page basics & phone ---------- */
+* { margin: 0; padding: 0; } /* v1 reset, kept: the slides and the flow screens are built on it */
+html, body { height: 100%; }
+body { display: grid; place-items: center; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { pointer-events: none; } /* stops images being dragged when you swipe */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Hidden on screen, but still read out by screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.stage { width: 100%; }
+.phone {
+  position: relative; overflow: hidden;
+  container-type: size; /* lets the slides size things with cqw/cqh (1% of the phone's width/height) */
+  width: 100vw; height: 100vh; height: 100dvh;
+  -webkit-touch-callout: none;
+}
+
+/* The story fills the whole phone, whatever screen wrapper main.js puts around it */
+#story-root, .story-root { position: absolute; inset: 0; }
+
+/* The slides sit on top of each other and you scroll down through them, snapping to each one */
+.story {
+  position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;
+  scroll-snap-type: y mandatory; scroll-behavior: smooth;
+  overscroll-behavior: none; /* no rubber-band bounce at the first or last slide */
+  user-select: none; -webkit-user-select: none;
+}
+.story::-webkit-scrollbar { display: none; }
+.story:focus { outline: none; } /* it only gets focus so the arrow keys work */
+
+/* On laptops and projectors the story becomes a phone-shaped card, glowing in the slide's accent */
+@media (min-width: 640px) {
+  .stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 56px; } /* phone in the exact middle */
+  .phone {
+    grid-column: 2; width: 440px;
+    height: min(max(calc(100dvh - 48px), min(100dvh, 420px)), 880px); /* short laptop screens get the full height */
+    border-radius: 32px;
+    box-shadow: 0 0 0 1px var(--line), 0 30px 120px color-mix(in srgb, var(--accent) 16%, transparent);
+    transition: background-color var(--t-palette, .7s) ease, box-shadow var(--t-palette, .7s) ease;
+  }
+}
+
+/* ---------- 2. Side controls ---------- */
+/* Sound switch in the top left corner: a small glass pill */
+.sound {
+  position: absolute; z-index: 6; top: 12px; left: 12px;
+  display: flex; align-items: center; gap: 7px; padding: 7px 13px 7px 10px; border-radius: 999px;
+  background: rgba(15, 17, 18, .55); color: var(--ink); font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.sound svg {
+  width: 18px; height: 18px; fill: none;
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.sound .speaker { fill: currentColor; }
+.sound .slash-gap { stroke: #0F1112; stroke-width: 6; } /* a dark gap around the line, like the usual mute icons */
+.sound[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.sound[aria-pressed="true"] :is(.slash, .slash-gap) { display: none; } /* sound on: no line through the speaker */
+.sound[aria-pressed="false"] .waves { display: none; }                  /* sound off: no waves coming out */
+.sound.waiting { animation: pulse 1.6s ease-in-out infinite; } /* sound is on, but waiting for your first tap or click */
+
+/* Side dots: one per slide, the current one is long and in the accent colour */
+.dots { position: absolute; z-index: 5; right: 4px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 2px; }
+.dots button { display: grid; place-items: center; width: 22px; height: 16px; }
+.dots button::before {
+  content: ""; width: 5px; height: 5px; border-radius: 3px;
+  background: var(--ink-3); transition: height .25s, background .25s;
+}
+.dots [aria-current="true"]::before { height: 16px; background: var(--accent); }
+
+/* ---------- 3. Guide (wide screens) ---------- */
+.guide { display: none; grid-column: 1; grid-row: 1; justify-self: end; width: 270px; }
+@media (min-width: 1000px) { .guide { display: block; } }
+.controls { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 16px; font-size: 15px; }
+.controls dt { font-weight: 600; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 7px;
+  border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  font: 600 15px var(--font);
+}
+
+/* ---------- 4. Slides & shared type ---------- */
+/* Every slide is one phone-screen tall. The top ~30% is left to the aurora glow;
+   the content sits centred in the space below it. */
+.story > .slide {
+  position: relative; height: 100%;
+  background: transparent; color: var(--ink);
+  overflow: hidden; overflow: clip; /* a slide never scrolls on its own, so it can't be nudged up, down or sideways */
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; gap: min(14px, 2cqh);
+  padding: max(64px, 28cqh) 34px max(24px, 5cqh) var(--pad, 24px); /* a bit more on the right for the dots */
+}
+.story > .slide > * { flex-shrink: 0; margin: 0; }
+.story > .slide > :first-child { margin-top: auto; }
+.story > .slide > :last-child { margin-bottom: auto; }
+
+/* Dense slides (lists, cards, the receipt) use more of the screen */
+.story > :is(.s-top, .s-deck, .s-persona, .s-awards, .s-finale) { padding-top: max(56px, 11cqh); }
+
+/* a soft dark halo keeps the label readable where it sits on a bright part of the aurora */
+.story .s-label { font-size: clamp(14px, 2.4cqh, 16px); text-shadow: 0 1px 14px rgba(0, 0, 0, .6), 0 0 2px rgba(0, 0, 0, .35); }
+.story .s-giant {
+  font-size: clamp(64px, min(30cqw, 18cqh), 150px);
+  white-space: nowrap;
+}
+.story .s-giant small { font-size: .42em; letter-spacing: -0.01em; } /* the "%" or "Top" next to a giant number */
+.story .s-title { font-size: clamp(26px, min(9cqw, 5.4cqh), 44px); }
+.story .s-lead { font-size: clamp(16px, min(4.6cqw, 2.7cqh), 19px); max-width: 32ch; }
+.story .s-small { font-size: clamp(14px, min(4cqw, 2.3cqh), 16px); max-width: 34ch; }
+.story .t-body small { font-size: .85em; }
+
+/* ---------- 5. Cover, hours, quiz ---------- */
+.story .s-cover-term { font-size: clamp(56px, min(24cqw, 14cqh), 120px); white-space: nowrap; line-height: .95; }
+.story .s-start { align-self: flex-start; min-width: 140px; margin-top: 6px; }
+.story .s-hint { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.bounce { display: inline-block; animation: bounce 1.5s infinite; }
+
+/* Hours: a dot-matrix of rounded squares, one per hour (missed ones are outlined) */
+.story .s-matrix {
+  display: grid; grid-template-columns: repeat(20, 1fr); gap: min(4px, .6cqh);
+  width: min(100%, 52cqh); margin-top: 4px;
+}
+.s-matrix i, .s-key i { aspect-ratio: 1; border-radius: 30%; background: var(--accent); opacity: .9; }
+.s-matrix .miss, .s-key .miss { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); opacity: 1; }
+.story .s-key { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.s-key i { width: 11px; }
+.s-key .miss { margin-left: 12px; }
+.story .s-fact { font-size: clamp(14px, min(4cqw, 2.2cqh), 16px); max-width: 34ch; }
+
+/* Quiz: options as pill rows. Right = accent fill, wrong = outlined + shake */
+.story .s-quiz { display: grid; gap: min(8px, 1.1cqh); }
+.s-quiz button {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  min-height: 44px; padding: min(12px, 1.6cqh) 20px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--surface);
+  font-size: clamp(14px, 2.3cqh, 16px); font-weight: 600; text-align: left;
+  transition: background .2s, color .2s, border-color .2s, opacity .2s;
+}
+.s-quiz button span { overflow-wrap: anywhere; }
+.s-quiz button:hover:enabled { border-color: var(--accent); }
+.s-quiz button:disabled { opacity: .4; cursor: default; }
+.s-quiz .right:disabled { opacity: 1; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.s-quiz .wrong:disabled { opacity: 1; background: transparent; border-color: var(--ink-2); animation: shake .4s linear; }
+.s-quiz .wrong span { text-decoration: line-through; }
+.s-quiz .right::after, .s-quiz .wrong::after { flex-shrink: 0; font: 700 1.2em/1 system-ui, sans-serif; }
+.s-quiz .right::after { content: "✓"; }
+.s-quiz .wrong::after { content: "✗"; }
+.story .s-result { min-height: 1.5em; font-size: clamp(15px, 2.4cqh, 17px); }
+.story .s-result.answer { font-size: clamp(16px, 2.7cqh, 19px); }
+
+/* ---------- 6. Top courses + cover tiles ---------- */
+/* A generated "album cover": gradient from three palette colours, emoji or letter on top */
+.tile {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: min(52px, 7.4cqh); aspect-ratio: 1; border-radius: 14px;
+  background:
+    radial-gradient(circle at 28% 22%, var(--t3) 0, transparent 58%),
+    linear-gradient(var(--ta, 135deg), var(--t1), var(--t2));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+  font-size: min(24px, 3.4cqh); line-height: 1;
+}
+.tile.is-letter { color: #fff; font-weight: 800; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+
+/* The collage strip: every course's tile, slightly rotated and overlapping */
+.story .s-collage { display: flex; padding: 0 0 4px 4px; }
+.s-collage .tile.mini {
+  width: min(44px, 6.4cqh); border-radius: 11px; margin-left: -6px;
+  rotate: var(--r, 0deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .2);
+  font-size: min(20px, 3cqh);
+}
+
+/* The ranked list: number, name, grade, with thin lines between rows */
+.story .s-list { list-style: none; display: grid; }
+.s-row {
+  display: grid; grid-template-columns: 1.6em 1fr auto; align-items: center; gap: 14px;
+  padding-block: min(14px, 1.9cqh);
+  border-bottom: 1px solid var(--line);
+}
+.s-row:last-child { border-bottom: 0; }
+.s-rank { font-weight: 800; font-size: clamp(17px, 2.8cqh, 20px); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.s-name {
+  font-weight: 600; font-size: clamp(15px, 2.5cqh, 17px); line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.s-grade { font-weight: 800; font-size: clamp(16px, 2.7cqh, 19px); color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---------- 7. Course card deck ---------- */
+.story > .s-deck { align-items: center; }
+.story > .s-deck > .s-label { align-self: flex-start; }
+.story .s-cards {
+  position: relative; touch-action: none; /* lets you drag cards without scrolling */
+  width: min(calc(100% - 30px), 50cqh); aspect-ratio: 1 / 1.05;
+  margin: 46px 30px 0 0; /* room above and right for the cards fanning out behind */
+}
+.s-card {
+  position: absolute; inset: 0; overflow: hidden;
+  container-type: size; /* text inside sizes with cqh (1% of the card's height) so it always fits */
+  display: flex; flex-direction: column; gap: min(10px, 1.4cqh); padding: min(22px, 3cqh) 20px; /* own padding uses the phone's cqh, not the card's */
+  border-radius: var(--radius-card, 22px); border: 1px solid var(--line);
+  /* dark glass: mostly opaque so the cards behind don't shine through */
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)),
+    color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), opacity .45s;
+}
+.s-card > * { transition: opacity .3s; }
+.s-card:not(.on) > * { opacity: 0; } /* cards behind the top one are empty plates */
+.s-card.on { cursor: grab; border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.s-card.on:active { cursor: grabbing; }
+.s-card.gone { opacity: 0; pointer-events: none; } /* already swiped away */
+.s-card-head { display: flex; align-items: center; gap: 4.5cqh; }
+.s-card .tile { width: 20cqh; border-radius: 5.5cqh; font-size: 10cqh; }
+.s-card-count { font-size: 6cqh; font-weight: 600; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+.s-card-name { font-size: 10.5cqh; font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.s-card-stats { font-size: 6.6cqh; color: var(--ink-2); }
+.s-card-stats b { color: var(--accent); font-weight: 800; }
+.s-card-about { font-size: 6cqh; line-height: 1.4; color: var(--ink-2); }
+.story .s-deck-note { text-align: center; font-size: 14px; }
+
+/* When you arrive, the top card wiggles once to show that it can be swiped */
+.s-cards.hint .s-card.on { animation: wiggle 1s .7s ease-in-out; }
+
+/* The hidden code under the deck: you only see it once every card has been swiped away.
+   Each byte (8 bits) is one letter. */
+.s-secret {
+  position: absolute; inset: -42px -30px 0 0; /* covers the whole fan of cards */
+  display: grid; grid-template-columns: 1fr; text-align: center;
+  align-content: center; justify-content: center; gap: 6px 10px;
+  padding: 18px; border: 1.5px dashed var(--accent); border-radius: var(--radius-card, 22px);
+  color: var(--ink); font-weight: 700; font-size: clamp(16px, 5cqw, 22px); line-height: 1.3;
+  opacity: 0; transition: opacity .25s;
+}
+.s-cards.done .s-secret { opacity: 1; }
+.s-cards.done { touch-action: pan-y; } /* no cards left: swiping scrolls again */
+.s-secret span:nth-child(even) { color: var(--accent); }
+
+/* ---------- 8. Persona trading card ---------- */
+.story > .s-persona { align-items: center; }
+.story > .s-persona > .s-label { align-self: flex-start; }
+.s-tilt { perspective: 900px; padding: 6px; }
+.s-holo {
+  --rx: 0deg; --ry: 0deg; --flip: 180deg;
+  position: relative; display: grid;
+  width: min(80cqw, 50cqh, 360px); aspect-ratio: 3 / 4.3;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip)));
+  transition: transform .25s ease-out;
+}
+.s-persona.revealed .s-holo { --flip: 0deg; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.s-persona.revealed.settled .s-holo { transition: transform .25s ease-out; }
+.s-persona.rolling .s-tilt { animation: shake .14s linear infinite; }
+
+.s-face {
+  grid-area: 1 / 1; position: relative; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  border-radius: var(--radius-card, 22px);
+  background: var(--holo);
+  color: #0F1112;
+  box-shadow: 0 24px 70px rgba(123, 97, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.s-back { transform: rotateY(180deg); display: grid; place-items: center; align-content: center; gap: 4cqh; }
+.s-back-mark { width: 26%; height: auto; border-radius: 22%; box-shadow: 0 0 0 3px rgba(15, 17, 18, .85); }
+.s-back-q { font-weight: 800; font-size: min(26cqw, 15cqh); line-height: 1; }
+
+/* Front: big emoji in a circle, then "The" + the ONE word huge, the line, and the badge chip.
+   Vertical brand text on the right edge. */
+.s-front {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: min(8px, 1.1cqh);
+  padding: 8% 12% 7% 7%;
+}
+.s-emoji {
+  display: grid; place-items: center; margin-bottom: auto; flex-shrink: 0;
+  width: 40%; aspect-ratio: 1; border-radius: 50%;
+  background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7), 0 8px 24px rgba(15, 17, 18, .18);
+  font-size: min(15cqw, 8.5cqh); line-height: 1;
+}
+.s-vertical {
+  position: absolute; top: 7%; right: 4.5%;
+  writing-mode: vertical-rl; font-size: 11px; font-weight: 800; letter-spacing: .22em; white-space: nowrap;
+  color: rgba(15, 17, 18, .78);
+}
+.story .s-persona-the {
+  font-size: clamp(12px, 2cqh, 15px); font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(15, 17, 18, .75); margin-bottom: -4px;
+}
+/* The word: this font-size is the MAXIMUM; story.js shrinks it until the widest word fits */
+.story .s-persona-word {
+  font-weight: 800; font-size: min(24cqw, 12cqh, 92px); line-height: .95; letter-spacing: -0.03em;
+  color: #0F1112;
+}
+.story .s-persona-word.multi { font-size: min(17cqw, 8.5cqh, 68px); }
+.s-persona-word span { display: block; width: max-content; white-space: nowrap; }
+.story .s-persona-line {
+  font-size: clamp(13px, min(4cqw, 2.3cqh), 16px); font-weight: 600; line-height: 1.3;
+  color: rgba(15, 17, 18, .85); text-wrap: pretty; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.story .s-persona-line.long { font-size: clamp(12px, min(3.6cqw, 2cqh), 14px); }
+/* "with a touch of 🔥 Comeback Kid": a small dark chip */
+.story .s-badge {
+  align-self: flex-start; max-width: 100%; margin-top: 2px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(15, 17, 18, .82); color: var(--ink-2);
+  font-size: clamp(11px, min(3.4cqw, 1.9cqh), 13px); font-weight: 600; line-height: 1.25;
+}
+.s-badge b { color: var(--ink); font-weight: 800; }
+
+/* The moving light streak (also follows the tilt through --sx) */
+.s-sheen {
+  position: absolute; inset: -30%; pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .6) 48%, rgba(255, 255, 255, .12) 54%, transparent 64%);
+  mix-blend-mode: soft-light;
+  animation: sheen 4s cubic-bezier(.2, .8, .2, 1) infinite;
+}
+.s-front > :not(.s-sheen) { position: relative; z-index: 3; }
+.s-vertical { position: absolute !important; }
+
+/* After the flip, the line and badge rise in */
+.s-persona.revealed :is(.s-persona-line, .s-badge) { animation: rise .6s .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+/* ---------- 9. You vs You ---------- */
+/* Two or three short facts about you, each with an emoji, divided by thin lines */
+.story .s-facts { list-style: none; display: grid; margin-top: min(6px, 1cqh); }
+.s-facts li {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px;
+  padding-block: min(11px, 1.5cqh); border-bottom: 1px solid var(--line);
+  font-size: clamp(14px, min(4.2cqw, 2.4cqh), 17px); line-height: 1.35; color: var(--ink-2);
+  opacity: 0; translate: -24px 0; transition: opacity .5s, translate .5s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(500ms + var(--k, 0) * 80ms);
+}
+.s-facts li:last-child { border-bottom: 0; }
+.s-facts b { color: var(--ink); font-weight: 600; }
+.active .s-facts li { opacity: 1; translate: 0 0; }
+.s-fact-emoji {
+  display: grid; place-items: center; width: min(40px, 6cqh); aspect-ratio: 1; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); font-size: min(20px, 3cqh); line-height: 1;
+}
+
+/* ---------- 10. Awards ---------- */
+.story .s-award-stage { display: grid; }
+.s-award {
+  grid-area: 1 / 1; display: flex; flex-direction: column; gap: min(8px, 1.2cqh);
+  min-height: min(56cqw, 30cqh); padding: min(22px, 3cqh) 22px;
+  border-radius: var(--radius-card, 22px); border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)), color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+}
+.s-award.off { visibility: hidden; }
+.s-award.pop { animation: pop-in .55s cubic-bezier(.34, 1.56, .64, 1); }
+.s-award-closed { justify-content: center; align-items: center; text-align: center; }
+.s-medal { font-size: min(52px, 7.5cqh); line-height: 1; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.s-medal.gift { font-size: min(68px, 10cqh); animation: bounce 1.5s infinite; }
+.s-award-wait { font-size: clamp(16px, 2.6cqh, 18px); font-weight: 600; }
+.s-award-num { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+.s-award-title { font-size: clamp(21px, min(6.6cqw, 3.6cqh), 28px); font-weight: 800; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.s-award-course { color: var(--ink-2); font-size: clamp(14px, 2.3cqh, 16px); }
+.s-award-course b { color: var(--ink); font-weight: 600; }
+.s-award-line { color: var(--ink-2); font-size: clamp(14px, 2.3cqh, 16px); }
+.story .s-pips { display: flex; gap: 6px; }
+.s-pips i { width: 24px; height: 4px; border-radius: 2px; background: var(--line); transition: background .3s; }
+.s-pips i.on { background: var(--accent); }
+.story .s-award-btn { align-self: flex-start; }
+
+/* ---------- 11. Roast + grade song + next semester's challenge (one slide) ---------- */
+.story .s-roast {
+  font-size: clamp(19px, min(6cqw, 3.3cqh), 28px); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em;
+  text-wrap: balance; overflow-wrap: anywhere; quotes: "“" "”";
+}
+.s-roast::before { content: open-quote; color: var(--accent); }
+.s-roast::after { content: close-quote; color: var(--accent); }
+
+/* A little music player for your made-up song */
+.story .s-song {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  margin-top: min(10px, 1.5cqh); padding: 12px; border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.s-song-art {
+  display: grid; place-items: center; width: min(60px, 8cqh); aspect-ratio: 1; border-radius: 12px;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, .55) 0, transparent 55%),
+    linear-gradient(135deg, var(--mood, var(--accent)), color-mix(in srgb, var(--mood, var(--accent)) 45%, #0F1112));
+  color: #fff; font-size: min(28px, 4cqh); text-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+.s-song-info { min-width: 0; }
+.s-song-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.s-song-title { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.s-progress { height: 3px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.s-progress i { display: block; width: 0; height: 100%; background: var(--accent); }
+.s-song.playing .s-progress i { width: 100%; transition: width var(--song-s, 2.4s) linear; }
+.s-song-how { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; }
+
+/* Next semester's challenge: one clear goal from your own grades */
+.story .s-challenge {
+  margin-top: min(12px, 1.6cqh); padding: 14px 16px; border-radius: 18px;
+  border: 1.5px dashed var(--accent);
+}
+.s-challenge-text { margin-top: 4px; font-size: clamp(17px, min(5cqw, 2.8cqh), 21px); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.s-challenge-text b { color: var(--accent); }
+.s-play {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+}
+.s-play::before { content: ""; margin-left: 4px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
+.s-song.playing .s-play::before { margin: 0; width: 13px; height: 15px; border: 0; border-inline: 4.5px solid currentColor; } /* pause icon */
+.s-song.playing .s-song-art { animation: pulse .6s ease-in-out infinite; }
+
+
+/* ---------- 12. Receipt ---------- */
+/* The one light element: a white paper receipt that prints out of a slot */
+.story .s-printer { position: relative; overflow: hidden; padding-top: 6px; }
+.s-printer::before {
+  content: ""; position: absolute; z-index: 1; inset: 0 0 auto;
+  height: 6px; border-radius: 6px; background: var(--accent); box-shadow: 0 0 16px var(--accent);
+}
+.s-receipt {
+  --zigzag: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  display: grid; gap: min(9px, 1.1cqh); padding: min(16px, 2.4cqh) 18px min(26px, 3.8cqh);
+  background: #FBFAF6; color: #0F1112;
+  font: clamp(9px, min(3.2cqw, 1.8cqh), 13.5px)/1.45 var(--mono);
+  -webkit-mask: var(--zigzag); mask: var(--zigzag);
+}
+.s-receipt header, .s-receipt footer, .s-receipt li { display: flex; justify-content: space-between; gap: 12px; }
+.s-receipt header { align-items: center; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.s-receipt footer { flex-direction: column; align-items: center; gap: 0; text-align: center; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.s-receipt footer span:last-child { overflow-wrap: anywhere; font-weight: 400; opacity: .62; }
+.s-receipt header span:nth-child(2) { margin-right: auto; }
+.s-mark { width: min(26px, 3.6cqh); height: auto; flex-shrink: 0; }
+.s-receipt h3 { font: 800 min(28px, 4cqh)/1.1 var(--font); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.s-receipt li span:first-child { overflow-wrap: anywhere; }
+.s-receipt ol, .s-receipt dl { list-style: none; padding-top: 8px; border-top: 1.5px dashed rgba(15, 17, 18, .55); }
+.s-receipt dl { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; }
+.s-receipt dd { text-align: right; overflow-wrap: anywhere; }
+.s-barcode { height: min(36px, 4.4cqh); background: var(--bars, repeating-linear-gradient(90deg, #0F1112 0 2px, #0000 2px 4px)); }
+.story .s-actions { display: flex; gap: 10px; }
+.s-actions > * { flex: 1; min-height: min(48px, 7cqh); padding-inline: 12px; }
+.story .s-finale-note { font-size: 14px; }
+/* Short screens: keep the receipt and buttons, drop the extra line */
+@container (max-height: 720px) {
+  .story .s-finale-note { display: none; }
+  .story > .s-finale > .s-actions { margin-bottom: auto; } /* the buttons are the last thing now, keep it centred */
+}
+
+/* ---------- 13. Motion ---------- */
+/* When a slide scrolls into view, its pieces rise, fade and un-blur one after another */
+.story > .slide > * {
+  opacity: 0; translate: 0 18px; filter: blur(6px);
+  transition: opacity .6s cubic-bezier(.2, .8, .2, 1), translate .6s cubic-bezier(.2, .8, .2, 1), filter .6s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.story > .slide.active > * { opacity: 1; translate: 0 0; filter: none; }
+/* The receipt and persona card must not be blurred (the 3D card would flatten under a filter) */
+.story > .slide > :is(.s-tilt, .s-printer) { filter: none; }
+
+/* Giant numbers: one soft glow pulse after counting up */
+.s-giant.pulse { animation: glow-pulse 1.1s ease-out; }
+
+/* Lists: rows slide in from the left one by one */
+.s-row { opacity: 0; translate: -24px 0; transition: opacity .5s, translate .5s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(200ms + var(--k, 0) * 80ms); }
+.active .s-row { opacity: 1; translate: 0 0; }
+.s-collage .tile { opacity: 0; scale: .6; transition: opacity .4s, scale .5s cubic-bezier(.34, 1.56, .64, 1); transition-delay: calc(var(--k, 0) * 50ms); }
+.active .s-collage .tile { opacity: 1; scale: 1; }
+
+.active .s-matrix i { animation: pop .35s calc(var(--d) * 6ms) backwards; }
+.active .s-receipt { animation: print 1.8s .3s steps(18) backwards; }
+.confetti { position: fixed; z-index: 1001; width: 8px; height: 14px; border-radius: 2px; pointer-events: none; animation: burst 1.3s ease-out forwards; }
+
+@keyframes pop { from { transform: scale(0); } }
+@keyframes print { from { transform: translateY(-100%); } }
+@keyframes bounce { 50% { transform: translateY(5px); } }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+@keyframes wiggle {
+  25% { transform: translateX(-14px) rotate(-3deg); }
+  75% { transform: translateX(14px) rotate(3deg); }
+}
+@keyframes shake {
+  25% { transform: translate(-3px, 2px) rotate(-2deg); }
+  75% { transform: translate(3px, -2px) rotate(2deg); }
+}
+@keyframes pop-in { from { transform: scale(.85) translateY(12px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+@keyframes sheen {
+  0% { transform: translateX(-60%); }
+  45%, 100% { transform: translateX(60%); }
+}
+@keyframes glow-pulse {
+  40% {
+    text-shadow:
+      0 0 26px color-mix(in srgb, var(--accent) 85%, transparent),
+      0 0 70px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+@keyframes burst {
+  40% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  to { transform: translate(calc(var(--x) * 1.3), calc(var(--y) + 380px)) rotate(calc(var(--r) * 2)); opacity: 0; }
+}
+
+/* ---------- 14. Reduced motion ---------- */
+/* No drifting, tilting, stagger or flipping: everything is simply there */
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide * { animation: none !important; transition: none !important; }
+  .story > .slide > *, .s-row, .s-facts li, .s-collage .tile { opacity: 1; translate: none; filter: none; scale: none; }
+  .s-holo { transform: none !important; }
+  .s-persona:not(.revealed) .s-front { visibility: hidden; }
+  .s-persona.revealed .s-back { visibility: hidden; }
+  .s-back { transform: none; }
+  .s-sheen { transform: translateX(-10%); opacity: .6; }
+  .story { scroll-behavior: auto; }
+  .sound.waiting, .bounce { animation: none; }
+}
+
+/* ---------- 14. Centering (v3.3) ----------
+   The old design pushed everything down to leave the top for the aurora. The new background
+   fills the whole phone, so every slide is now centred: the same space top and bottom, the
+   same space left and right (34px each side: enough room for the dots on the right), and
+   the short "statement" lines centred too. Lists, the quiz, the song and the receipt stay
+   full width with their own text alignment, so they still read easily. */
+.story > .slide,
+.story > :is(.s-top, .s-deck, .s-persona, .s-awards, .s-finale) {
+  padding: max(56px, 9cqh) 34px;
+  align-items: center;
+  text-align: center;
+}
+.story > .slide > * { max-width: 100%; }
+.story > .slide > :is(.s-list, .s-quiz, .s-facts, .s-song, .s-challenge, .s-award-stage, .s-printer, .s-actions, .s-result, .s-label, .s-title, .s-giant, .s-cover-term, .s-lead, .s-roast, .s-hint, .s-fact) { align-self: stretch; }
+.story :is(.s-list, .s-facts, .s-song, .s-printer) { text-align: left; }
+.story > .slide > :is(.btn, .s-start, .s-award-btn),
+.story > .s-persona > .s-label { align-self: center; }
+.story .s-lead, .story .s-fact, .story .s-roast { margin-inline: auto; }
+.story > .slide > :empty:not(button, .s-matrix, .s-cards) { display: none; } /* an empty line must not push things off-centre */
+.story .s-card-head { justify-content: center; text-align: center; }
+
+/* The sound button keeps ONE look on every screen and slide (it no longer takes the
+   slide's colour): white when sound is on, dark glass when it's off. Same rule in flow.css
+   is not needed: this file loads on every screen. */
+.sound,
+.sound[aria-pressed="false"] { background: rgba(15, 17, 18, .62); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .22); }
+.sound[aria-pressed="true"] { background: #FFFFFF; color: #0F1112; border-color: transparent; }
+.sound .slash-gap { stroke: rgba(15, 17, 18, .9); }

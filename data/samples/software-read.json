@@ -1,0 +1,15 @@
+{
+  "courses": [
+    { "name": "Programming Fundamentals", "grade": 94, "hours": 60, "field": "Computer Science" },
+    { "name": "Calculus I", "grade": 88, "hours": 56, "field": "Mathematics" },
+    { "name": "Discrete Mathematics", "grade": 91, "hours": 42, "field": "Mathematics" },
+    { "name": "Introduction to Software Engineering", "grade": 96, "hours": 42, "field": "Computer Science" },
+    { "name": "Computer Organization", "grade": 85, "hours": 45, "field": "Computer Science" },
+    { "name": "Academic Writing", "grade": 82, "hours": 28, "field": "Literature & Languages" }
+  ],
+  "absences": 7,
+  "term": "Fall 2026",
+  "gradeScale": "percent",
+  "confidence": "high",
+  "warnings": []
+}
